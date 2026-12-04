@@ -123,6 +123,7 @@ def collect(args):
     frame["class"] = frame[class_col].map(lambda v: None if blank(v) else as_class(v))
     frame["confidence"] = frame[conf_col].map(lambda v: "Missing" if blank(v) else confidence_name(v))
     label_of = {c: int(k) for c, k in zip(frame["client_id"], frame["class"]) if k in ids}
+    conf_of = dict(zip(frame["client_id"], frame["confidence"]))
     rank = {"Very Low": 0, "Low": 1, "Mid": 2, "Medium": 2, "Moderate": 2, "High": 3,
             "Very High": 4, "Missing": 9}
     conf_order = sorted(frame["confidence"].unique(), key=lambda c: (rank.get(c, 5), c))
@@ -225,6 +226,10 @@ def collect(args):
                 "qwk": None if qwk is None or math.isnan(float(qwk)) else float(qwk),
                 "mae": statistics.fmean(abs(a - b) for a, b in pairs)}
 
+    def by_conf(items):
+        """Accuracy within each clinician-confidence level; items are (pair, confidence)."""
+        return {c: accuracy([p for p, cc in items if cc == c]) for c in conf_order}
+
     def unit_rows(units, chunk_pairs=None, rung=None):
         """One row per (chunk, profile) instance: the values the box plots are drawn from."""
         rows = {}
@@ -259,7 +264,7 @@ def collect(args):
             continue  # shown as "results pending" in the deck
         for rung in RUNGS:
             for output in RATING_OUTPUTS:
-                pairs, chunk_pairs, failed, total = {}, {}, 0, 0
+                pairs, chunk_pairs, conf_pairs, failed, total = {}, {}, {}, 0, 0
                 for profile in [None] if rung <= 4 else kept_profiles(output):
                     path = ws.rating(model, rung, output, profile)
                     if not path.is_file():
@@ -277,6 +282,8 @@ def collect(args):
                         if record.get("client_id") in label_of:
                             pair = (predicted(record, output), label_of[record["client_id"]])
                             pairs.setdefault(profile, []).append(pair)
+                            conf_pairs.setdefault(profile, []).append(
+                                (pair, conf_of.get(record["client_id"], "Missing")))
                             chunk_pairs.setdefault((profile, chunk), []).append(pair)
                 all_pairs = [x for v in pairs.values() for x in v]
                 part = orr[(orr.model == model) & (orr.rung == rung) & (orr.output == output)] \
@@ -286,10 +293,12 @@ def collect(args):
                         "n_ratings": total, "n_failed": failed,
                         **accuracy(all_pairs), **or_stats(units),
                         "n_expected": len(chunk_ids) * len(kept_profiles(output)),
-                        "units": unit_rows(units, chunk_pairs, rung)}
+                        "units": unit_rows(units, chunk_pairs, rung),
+                        "by_conf": by_conf([x for v in conf_pairs.values() for x in v])}
                 cell["by_profile"] = {
                     p: {**or_stats(profile_part(units, p)),
                         **accuracy(pairs.get(None if rung <= 4 else p, [])),
+                        "by_conf": by_conf(conf_pairs.get(None if rung <= 4 else p, [])),
                         "n_expected": len(chunk_ids)}
                     for p in kept_profiles(output)}
                 statuses = Counter()

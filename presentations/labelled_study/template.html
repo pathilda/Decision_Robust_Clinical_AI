@@ -181,6 +181,53 @@ html, body { background: var(--bg); }
 .metric p { font-size: 18px; margin: 0; color: var(--ink-2); }
 .formula { font-family: "Cambria Math", Cambria, "Times New Roman", serif; font-size: 22px; color: var(--ink); margin: 6px 0; }
 
+/* paper notation */
+.mth { font-family: "Cambria Math", Cambria, "Times New Roman", serif; }
+.mth i, i.v, .sym i, .eq i { font-family: "Cambria Math", Cambria, "Times New Roman", serif; font-style: italic; }
+.ss { display: inline-flex; flex-direction: column; vertical-align: 0.42em; line-height: 1.12; font-size: .6em; margin-left: 1px; font-style: normal; }
+.ss > span { display: block; }
+.node span.ss { font-size: .6em; color: inherit; line-height: 1.12; } .node .ss > span { font-size: inherit; color: inherit; }
+.eq { display: flex; justify-content: space-between; align-items: center; gap: 16px; font-family: "Cambria Math", Cambria, serif; font-size: 29px; background: white; border: 1px solid var(--line); border-radius: 12px; padding: 12px 20px; margin: 10px 0; }
+.eq .no { font-size: 19px; color: var(--ink-2); font-family: "Segoe UI", sans-serif; }
+.eq.big { font-size: 34px; padding: 18px 24px; }
+.defs { display: grid; grid-template-columns: 110px 1fr; gap: 16px 18px; font-size: 22px; align-items: baseline; }
+.defs .sym { font-family: "Cambria Math", Cambria, serif; font-size: 25px; color: var(--accent); text-align: right; }
+.map { width: 100%; border-collapse: collapse; font-size: 22px; }
+.map th { text-align: left; font-size: 15px; color: var(--ink-2); text-transform: uppercase; letter-spacing: .05em; padding: 4px 10px; border-bottom: 2px solid var(--line); }
+.map td { padding: 13px 10px; border-bottom: 1px solid #eef2f7; vertical-align: top; }
+.map td.sym { font-family: "Cambria Math", Cambria, serif; font-size: 25px; color: var(--accent); white-space: nowrap; }
+.fig-svg { width: 100%; height: auto; }
+.fig-svg text { font-family: "Cambria Math", Cambria, serif; fill: var(--ink); }
+.fig-svg .cap { font-family: "Segoe UI", sans-serif; font-size: 15px; fill: var(--ink-2); }
+.fig-svg .bx { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 2; }
+.fig-svg .grp { fill: none; stroke: #8aa0bd; stroke-width: 1.6; }
+.fig-svg .dash { fill: white; stroke: var(--accent); stroke-width: 1.6; stroke-dasharray: 6 4; }
+.fig-svg .ln { stroke: var(--accent); stroke-width: 2; fill: none; marker-end: url(#fa); }
+.fig-svg .shade { fill: #dfe6ef; }
+.setting-cards .card { padding: 22px 24px; min-height: 330px; } .setting-cards .card h3 { font-size: 28px; } .setting-cards .card p { font-size: 22px !important; line-height: 1.5; }
+.fig-tag { font-weight: 700; color: var(--teal); font-size: 18px; margin: 0 0 2px; }
+.dims { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+.dim { background: white; border: 1px solid var(--line); border-top: 6px solid var(--c); border-radius: 14px; padding: 20px 24px; min-height: 560px; display: flex; flex-direction: column; }
+.dim h3 { font-size: 32px; color: var(--ink); margin: 0 0 10px; }
+.dim p { font-size: 22px; margin: 8px 0; color: var(--ink); line-height: 1.45; }
+.dim p.small { font-size: 19px; color: var(--ink-2); }
+.dim .eq { font-size: 26px; padding: 14px 14px; margin: 16px 0; }
+.dim .q { margin-top: auto; padding-top: 12px; border-top: 1px dashed var(--line); font-size: 19px; color: var(--accent); font-weight: 600; }
+/* operating space */
+.ops { display: grid; grid-template-columns: 230px repeat(6, 1fr); gap: 8px; }
+.ops .rh { display: flex; flex-direction: column; justify-content: center; align-items: flex-end; text-align: right; padding: 6px 12px; border-radius: 10px; background: white; border: 1px solid var(--line); border-right: 6px solid var(--c); cursor: pointer; min-height: 96px; }
+.ops .rh b { font-size: 21px; color: var(--ink); } .ops .rh span { font-size: 15px; color: var(--ink-2); }
+.ops .pt { display: flex; align-items: center; justify-content: center; border-radius: 10px; background: white; border: 1px solid var(--line); cursor: pointer; position: relative; min-height: 96px; transition: box-shadow .12s; }
+.ops .pt .dot { width: 24px; height: 24px; border-radius: 50%; background: var(--c); }
+.ops .pt.na { cursor: default; background: repeating-linear-gradient(135deg, #f4f4f2 0 8px, #fbfbfa 8px 16px); }
+.ops .pt.na .dot { background: transparent; border: 2px solid var(--muted); width: 20px; height: 20px; }
+.ops .pt .tag { position: absolute; top: 6px; right: 10px; font: 600 16px "Cambria Math", Cambria, serif; color: var(--teal); }
+.ops .ch { text-align: center; padding: 8px 6px; border-radius: 10px; background: var(--accent-soft); border: 1px solid var(--line); cursor: pointer; }
+.ops .ch b { display: block; font: 700 23px "Cambria Math", Cambria, serif; color: var(--accent); } .ops .ch span { font-size: 16px; color: var(--ink-2); }
+.ops .ch .ladder { display: flex; gap: 3px; margin-top: 6px; } .ops .ch .ladder i { flex: 1; height: 6px; border-radius: 3px; background: #d4dceb; } .ops .ch .ladder i.on { background: var(--accent); }
+.ops .corner { font-size: 15px; color: var(--ink-2); display: flex; align-items: center; justify-content: flex-end; padding-right: 12px; text-align: right; }
+.ops .pt:not(.na):hover, .ops .pt.is-active, .ops .rh:hover, .ops .rh.is-active, .ops .ch:hover, .ops .ch.is-active { box-shadow: 0 0 0 3px var(--accent); }
+
 .reveal .slide-number { background: transparent; color: var(--ink-2); font-size: 15px; }
 .reveal .progress { color: var(--accent); }
 </style>
@@ -194,26 +241,211 @@ html, body { background: var(--bg); }
   <p class="subtitle">A Discussion of Accuracy, Performance, and Robustness</p>
 </section>
 
-<!-- 2. Framework -->
+<!-- 2. Section 3.1: setting and notation -->
 <section>
-  <h2><span class="kicker">Framework</span>Using the information in clinical notes to make a decision</h2>
+  <h2><span class="kicker">Problem formulation · Section 3.1</span>From unstructured information to operational decisions</h2>
+  <div class="cols c2" style="gap:44px">
+    <div>
+      <p class="block-title">A service system</p>
+      <div class="defs">
+        <span class="sym"><i>j</i> &#8712; <i>J</i></span><span>servers, e.g., clinicians</span>
+        <span class="sym"><i>&#952;<sub>j</sub></i></span><span>state of server <i class="v">j</i>, e.g., current workload or remaining capacity; <span class="mth"><i>&#920;<sub>J</sub></i> = {<i>&#952;<sub>j</sub></i>}<sub><i>j</i>&#8712;<i>J</i></sub></span></span>
+        <span class="sym"><i>i</i> &#8712; <i>I</i></span><span>jobs that arrive, e.g., new patients</span>
+        <span class="sym"><i>z<sub>i</sub></i></span><span>information about job <i class="v">i</i>; <span class="mth"><i>Z<sub>I</sub></i> = {<i>z<sub>i</sub></i>}<sub><i>i</i>&#8712;<i>I</i></sub></span></span>
+      </div>
+      <div class="statement warn" style="margin-top:22px"><p style="font-size:20px;margin:0">Decision models need <strong>structured</strong> inputs, but <span class="mth"><i>Z<sub>I</sub></i></span> is <strong>unstructured text</strong>. It cannot enter the model directly.</p></div>
+    </div>
+    <div>
+      <p class="block-title">An LLM module reads the text</p>
+      <div class="defs">
+        <span class="sym"><span class="Lmod"></span></span><span>the LLM module</span>
+        <span class="sym"><i>m</i></span><span>its configuration: the underlying model, e.g., architecture and size</span>
+        <span class="sym"><i>&#960;</i></span><span>its input: the information the module receives</span>
+        <span class="sym"><i>&#955;</i></span><span>its output: what it returns to the rest of the decision process</span>
+      </div>
+      <p class="block-title" style="margin-top:22px">A decision rule <span class="mth"><i>&#923;</i></span> maps everything to a decision</p>
+      <div class="eq big"><span><i>a</i> = <i>&#923;</i>(<i>&#920;<sub>J</sub></i>, <i>Z<sub>I</sub></i>, <span class="Lmod"></span>), &nbsp; <i>a</i> &#8712; &#119964;(<i>&#920;<sub>J</sub></i>)</span><span class="no">(1)</span></div>
+      <p style="font-size:20px">&#119964;(<span class="mth"><i>&#920;<sub>J</sub></i></span>) is the set of feasible decisions. The pair <strong class="mth">(<i>&#960;</i>, <i>&#955;</i>)</strong> is the <strong>operating point</strong> of the module: it sets the role of the LLM in the decision.</p>
+    </div>
+  </div>
+  <div class="statement teal" style="margin-top:34px"><p class="block-title" style="color:var(--teal)">Our question</p><p style="font-size:22px;margin:0">How do the configuration <span class="mth"><i>m</i></span> and the operating point <span class="mth">(<i>&#960;</i>, <i>&#955;</i>)</span> of the module, together with the structure of the decision model, shape the <strong>accuracy</strong> of the assessments, the <strong>performance</strong> of the decisions, and their <strong>robustness</strong> to assessment errors and changing scenarios?</p></div>
+</section>
+
+<!-- 3. Section 3.1: the operating space -->
+<section>
+  <h2><span class="kicker">Problem formulation · Section 3.1</span>Two extreme roles of the LLM, and the operating space between them</h2>
+  <div class="cols" style="grid-template-columns:1.1fr 1fr;gap:34px">
+    <div>
+      <p class="fig-tag">(a) The LLM as an extractor</p>
+      <svg class="fig-svg" viewBox="0 0 640 178" role="img" aria-label="Extractor: z_i to L to y_i for each job, then the decision rule combines Y_I with Theta_J">
+        <defs><marker id="fa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1b4681"/></marker></defs>
+        <rect class="grp" x="8" y="56" width="352" height="84" rx="12"/>
+        <text x="352" y="134" font-size="15" text-anchor="end"><tspan font-style="italic">i</tspan> &#8712; <tspan font-style="italic">I</tspan></text>
+        <rect class="bx" x="22" y="74" width="62" height="46" rx="6"/><text x="53" y="104" font-size="22" text-anchor="middle" font-style="italic">z<tspan font-size="15" baseline-shift="sub">i</tspan></text>
+        <line class="ln" x1="84" y1="97" x2="124" y2="97"/>
+        <rect class="bx" x="124" y="70" width="120" height="54" rx="6"/><text x="172" y="104" font-size="24" text-anchor="middle" font-style="italic">L<tspan font-size="14" dy="-11">(&#960;,&#955;)</tspan><tspan font-size="14" dx="-34" dy="22">m</tspan></text>
+        <line class="ln" x1="244" y1="97" x2="280" y2="97"/>
+        <rect class="bx" x="280" y="74" width="62" height="46" rx="6"/><text x="311" y="104" font-size="22" text-anchor="middle" font-style="italic">y<tspan font-size="15" baseline-shift="sub">i</tspan></text>
+        <line class="ln" x1="360" y1="97" x2="440" y2="97"/><text x="400" y="88" font-size="18" text-anchor="middle" font-style="italic">Y<tspan font-size="13" baseline-shift="sub">I</tspan></text>
+        <rect class="bx" x="440" y="4" width="62" height="40" rx="6"/><text x="471" y="31" font-size="20" text-anchor="middle" font-style="italic">&#920;<tspan font-size="14" baseline-shift="sub">J</tspan></text>
+        <line class="ln" x1="471" y1="44" x2="471" y2="74"/>
+        <rect class="bx" x="440" y="74" width="62" height="46" rx="6"/><text x="471" y="105" font-size="24" text-anchor="middle" font-style="italic">&#923;</text>
+        <line class="ln" x1="502" y1="97" x2="550" y2="97"/>
+        <rect class="bx" x="550" y="74" width="58" height="46" rx="6"/><text x="579" y="104" font-size="22" text-anchor="middle" font-style="italic">a</text>
+        <text x="184" y="168" font-size="20" text-anchor="middle"><tspan font-style="italic">&#960;</tspan> = <tspan font-style="italic">z</tspan><tspan font-size="14" baseline-shift="sub" font-style="italic">i</tspan>, &#160;<tspan font-style="italic">&#955;</tspan> = <tspan font-style="italic">y</tspan><tspan font-size="14" baseline-shift="sub" font-style="italic">i</tspan></text>
+      </svg>
+      <p class="fig-tag" style="margin-top:10px">(b) The LLM as the decision-maker</p>
+      <svg class="fig-svg" viewBox="0 0 640 178" role="img" aria-label="Decision-maker: Z_I and Theta_J enter the LLM, which contains the decision rule and returns a">
+        <rect class="bx" x="60" y="10" width="84" height="44" rx="6"/><text x="102" y="39" font-size="22" text-anchor="middle" font-style="italic">Z<tspan font-size="14" baseline-shift="sub">I</tspan></text>
+        <rect class="bx" x="60" y="92" width="84" height="44" rx="6"/><text x="102" y="121" font-size="22" text-anchor="middle" font-style="italic">&#920;<tspan font-size="14" baseline-shift="sub">J</tspan></text>
+        <line class="ln" x1="144" y1="32" x2="236" y2="32"/><line class="ln" x1="144" y1="114" x2="236" y2="114"/>
+        <rect class="bx" x="236" y="6" width="200" height="134" rx="8"/>
+        <text x="336" y="30" font-size="20" text-anchor="middle" font-style="italic">L<tspan font-size="13" dy="-9">(&#960;,&#955;)</tspan><tspan font-size="13" dx="-30" dy="18">m</tspan></text>
+        <rect class="dash" x="296" y="54" width="80" height="50" rx="6"/><text x="336" y="87" font-size="24" text-anchor="middle" font-style="italic">&#923;</text>
+        <line class="ln" x1="436" y1="73" x2="500" y2="73"/>
+        <rect class="bx" x="500" y="50" width="58" height="46" rx="6"/><text x="529" y="80" font-size="22" text-anchor="middle" font-style="italic">a</text>
+        <text x="336" y="170" font-size="20" text-anchor="middle"><tspan font-style="italic">&#960;</tspan> = (<tspan font-style="italic">Z</tspan><tspan font-size="14" baseline-shift="sub" font-style="italic">I</tspan>, <tspan font-style="italic">&#920;</tspan><tspan font-size="14" baseline-shift="sub" font-style="italic">J</tspan>, <tspan font-style="italic">&#923;</tspan>), &#160;<tspan font-style="italic">&#955;</tspan> = <tspan font-style="italic">a</tspan></text>
+      </svg>
+    </div>
+    <div>
+      <p class="fig-tag">(c) The operating space: information provided × output</p>
+      <svg class="fig-svg" viewBox="0 0 560 420" role="img" aria-label="Operating space grid: extractor at bottom left, decision-maker at top right">
+        <defs><marker id="fa2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#24334a"/></marker></defs>
+        <rect class="shade" x="110" y="236" width="140" height="94"/><rect class="shade" x="390" y="48" width="140" height="94"/>
+        <rect x="110" y="48" width="420" height="282" fill="none" stroke="#24334a" stroke-width="1.6"/>
+        <line x1="250" y1="48" x2="250" y2="330" stroke="#b9c3cf" stroke-dasharray="4 4"/><line x1="390" y1="48" x2="390" y2="330" stroke="#b9c3cf" stroke-dasharray="4 4"/>
+        <line x1="110" y1="142" x2="530" y2="142" stroke="#b9c3cf" stroke-dasharray="4 4"/><line x1="110" y1="236" x2="530" y2="236" stroke="#b9c3cf" stroke-dasharray="4 4"/>
+        <circle cx="180" cy="283" r="18" fill="white" stroke="#24334a" stroke-width="1.6"/><text x="180" y="290" font-size="20" text-anchor="middle">a</text>
+        <circle cx="460" cy="95" r="18" fill="white" stroke="#24334a" stroke-width="1.6"/><text x="460" y="102" font-size="20" text-anchor="middle">b</text>
+        <line x1="70" y1="330" x2="70" y2="40" stroke="#24334a" stroke-width="2" marker-end="url(#fa2)"/>
+        <text x="96" y="101" font-size="20" text-anchor="end" font-style="italic">a</text><text x="96" y="193" font-size="20" text-anchor="end">&#8942;</text>
+        <text x="96" y="289" font-size="20" text-anchor="end" font-style="italic">y<tspan font-size="14" baseline-shift="sub">i</tspan></text>
+        <text x="30" y="190" font-size="17" text-anchor="middle" class="cap" transform="rotate(-90 30 190)">output, &#955;</text>
+        <text x="180" y="358" font-size="20" text-anchor="middle" font-style="italic">z<tspan font-size="14" baseline-shift="sub">i</tspan></text>
+        <text x="320" y="358" font-size="20" text-anchor="middle">&#8943;</text>
+        <text x="460" y="358" font-size="19" text-anchor="middle">(<tspan font-style="italic">Z</tspan><tspan font-size="13" baseline-shift="sub">I</tspan>, <tspan font-style="italic">&#920;</tspan><tspan font-size="13" baseline-shift="sub">J</tspan>, <tspan font-style="italic">&#923;</tspan>)</text>
+        <line x1="110" y1="386" x2="540" y2="386" stroke="#24334a" stroke-width="2" marker-end="url(#fa2)"/>
+        <text x="320" y="412" class="cap" font-size="17" text-anchor="middle">information provided, &#960;</text>
+      </svg>
+    </div>
+  </div>
+  <div class="cols c2" style="margin-top:6px;gap:34px">
+    <p style="font-size:19px;margin:0"><strong>(a) Extractor:</strong> reads one job at a time and returns the structured input <span class="mth"><i>y<sub>i</sub></i></span> the rule needs. It sees the least information and affects the decision only through each assessment.</p>
+    <p style="font-size:19px;margin:0"><strong>(b) Decision-maker:</strong> receives everything and returns the decision itself. Between the corners lie operating points that differ in <strong>how much information</strong> the module gets and <strong>how much of the decision</strong> it returns.</p>
+  </div>
+</section>
+
+<!-- 4. Section 3.2: caseload management model -->
+<section>
+  <h2><span class="kicker">Working example · Section 3.2</span>Caseload management: assigning new patients to clinicians</h2>
+  <div class="cols" style="grid-template-columns:1fr 1.12fr;gap:40px">
+    <div>
+      <table class="map">
+        <tr><th></th><th>In caseload management</th></tr>
+        <tr><td class="sym"><i>j</i> &#8712; <i>J</i></td><td>clinicians who already carry active patients</td></tr>
+        <tr><td class="sym"><i>&#952;<sub>j</sub></i> = (<i>n<sub>j</sub></i>, <i>c<sub>j</sub></i>)</td><td><i class="v">n<sub>j</sub></i> patients in the caseload, with total complexity <i class="v">c<sub>j</sub></i></td></tr>
+        <tr><td class="sym"><i>N<sub>j</sub></i></td><td>the most patients clinician <i class="v">j</i> can carry</td></tr>
+        <tr><td class="sym"><i>i</i> &#8712; <i>I</i></td><td>new patients awaiting assignment</td></tr>
+        <tr><td class="sym"><i>z<sub>i</sub></i></td><td>pre-treatment documentation of patient <i class="v">i</i></td></tr>
+        <tr><td class="sym"><i>y<sub>i</sub></i></td><td>complexity of the patient, assessed from the notes</td></tr>
+        <tr><td class="sym"><i>s</i>(<i>y<sub>i</sub></i>)</td><td>scoring function: the complexity score that enters the model</td></tr>
+        <tr><td class="sym"><i>x<sub>ij</sub></i></td><td>= 1 if patient <i class="v">i</i> is assigned to clinician <i class="v">j</i></td></tr>
+      </table>
+      <p class="note">Complexity depends on clinical and non-clinical factors (several professions in care, social communication skills, condition at intake) and is rarely recorded in structured form, only in the notes.</p>
+    </div>
+    <div>
+      <p class="block-title">Workload of clinician <span class="mth"><i>j</i></span> after the assignment</p>
+      <div class="eq"><span><i>W<sub>j</sub></i>(<i>a</i>; <i>Y<sub>I</sub></i>) = <i>c<sub>j</sub></i> + &#8721;<sub><i>i</i>&#8712;<i>I</i></sub> <i>s</i>(<i>y<sub>i</sub></i>) <i>x<sub>ij</sub></i></span><span class="no">(2)</span></div>
+      <p class="block-title" style="margin-top:16px">Decision rule: minimize the range of workloads</p>
+      <div class="eq"><span><i>&#923;</i>(<i>&#920;<sub>J</sub></i>, <i>Y<sub>I</sub></i>) &#8712; arg min<sub><i>a</i>&#8712;&#119964;(<i>&#920;<sub>J</sub></i>)</sub> <i>F</i>(<i>a</i>; <i>Y<sub>I</sub></i>)</span><span class="no">(3)</span></div>
+      <div class="eq" style="margin-top:-2px"><span><i>F</i>(<i>a</i>; <i>Y<sub>I</sub></i>) = max<sub><i>j</i>&#8712;<i>J</i></sub> <i>W<sub>j</sub></i>(<i>a</i>; <i>Y<sub>I</sub></i>) &#8722; min<sub><i>j</i>&#8712;<i>J</i></sub> <i>W<sub>j</sub></i>(<i>a</i>; <i>Y<sub>I</sub></i>)</span><span class="no"></span></div>
+      <p class="block-title" style="margin-top:16px">Feasible set <span class="mth">&#119964;(<i>&#920;<sub>J</sub></i>)</span></p>
+      <div class="eq" style="font-size:25px"><span>&#8721;<sub><i>j</i>&#8712;<i>J</i></sub> <i>x<sub>ij</sub></i> = 1 &#8704;<i>i</i>, &nbsp; <i>n<sub>j</sub></i> + &#8721;<sub><i>i</i>&#8712;<i>I</i></sub> <i>x<sub>ij</sub></i> &#8804; <i>N<sub>j</sub></i> &#8704;<i>j</i>, &nbsp; <i>x<sub>ij</sub></i> &#8712; {0, 1}</span><span class="no">(4)</span></div>
+      <p style="font-size:19px">Every new patient goes to exactly one clinician, and every caseload stays within capacity. Balanced caseloads use treatment capacity evenly; unbalanced ones overload some clinicians and can delay care.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 5. Section 3.2: accuracy, performance, robustness -->
+<section>
+  <h2><span class="kicker">Working example · Section 3.2</span>Three dimensions of evaluation</h2>
+  <p style="font-size:21px;margin:0 0 16px"><span class="mth"><i>Y</i><span class="ss"><span>*</span><span><i>I</i></span></span></span> = reference assessments by clinicians; <span class="mth"><i>&#374;<sub>I</sub></i></span> = assessments returned by an LLM module.</p>
+  <div class="dims">
+    <div class="dim" style="--c:#6250d6"><h3>Accuracy</h3>
+      <p>How closely <span class="mth"><i>&#374;<sub>I</sub></i></span> agrees with <span class="mth"><i>Y</i><span class="ss"><span>*</span><span><i>I</i></span></span></span>. Classes are ordered, so we use the quadratic weighted kappa:</p>
+      <div class="eq"><span>QWK = 1 &#8722; &#8721; <i>w<sub>kl</sub> O<sub>kl</sub></i> / &#8721; <i>w<sub>kl</sub> E<sub>kl</sub></i></span><span class="no">(5)</span></div>
+      <p class="small"><span class="mth"><i>w<sub>kl</sub></i> = (<i>k</i> &#8722; <i>l</i>)<sup>2</sup>/(<i>K</i> &#8722; 1)<sup>2</sup></span>: distant disagreements cost more. 1 = perfect, 0 = chance. Only for modules that return per-patient assessments.</p>
+      <p class="q">Does the module assess each patient correctly?</p></div>
+    <div class="dim" style="--c:#1b4681"><h3>Performance</h3>
+      <p>The outcome of any assignment is measured under the clinicians' assessments, <span class="mth"><i>F</i>(&#183;; <i>Y</i><span class="ss"><span>*</span><span><i>I</i></span></span>)</span>; the best achievable is <span class="mth"><i>F</i><sup>*</sup></span>.</p>
+      <div class="eq"><span><i>R</i> = &#120124;[<i>F</i>(<i>&#226;</i>; <i>Y</i><span class="ss"><span>*</span><span><i>I</i></span></span>)] &#8722; <i>F</i><sup>*</sup></span><span class="no">(6)</span></div>
+      <p class="small">Expected regret over the optimal solutions <span class="mth"><i>&#226;</i></span> of (3) under <span class="mth"><i>&#374;<sub>I</sub></i></span>, or over repeated runs when the module returns the assignment. Puts every module on a common basis.</p>
+      <p class="q">Does it lead to good decisions?</p></div>
+    <div class="dim" style="--c:#337667"><h3>Robustness</h3>
+      <p>How stable regret remains across the scenarios in which decisions are made. We vary the two inputs separately:</p>
+      <div class="eq"><span><i>&#920;<sub>J</sub></i> &#8712; &#119982;, &nbsp; <i>I</i> &#8712; &#8499;</span><span class="no"></span></div>
+      <p class="small"><span class="mth">&#119982;</span>: initial states of the clinicians. <span class="mth">&#8499;</span>: mixtures of new patients. A robust module keeps a similar regret as either changes; a fragile one does well only in some scenarios.</p>
+      <p class="q">Do the decisions stay good when the scenario changes?</p></div>
+  </div>
+</section>
+
+<!-- 6. Operating space of the study -->
+<section>
+  <h2><span class="kicker">Our operating space · Section 4.3</span>20 operating points: six levels of information × four outputs</h2>
+  <div class="ops" id="ops"></div>
+  <div class="mx-detail" id="ops-detail" style="min-height:88px"></div>
+</section>
+
+<!-- 7. Clinical setting -->
+<section>
+  <h2><span class="kicker">Clinical setting · Section 3.3</span>Speech-language pathology at our partner institution</h2>
+  <svg class="fig-svg" viewBox="0 0 1500 210" role="img" aria-label="Care pathway: initial assessment, service planning, clinician assigned, treatment block, discharge" style="max-height:250px">
+    <defs><marker id="fa3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#24334a"/></marker></defs>
+    <circle cx="150" cy="90" r="42" fill="#ebf2fa" stroke="#1b4681" stroke-width="2.4"/>
+    <rect x="134" y="68" width="32" height="42" rx="3" fill="white" stroke="#1b4681" stroke-width="2"/><line x1="141" y1="80" x2="159" y2="80" stroke="#1b4681" stroke-width="2"/><line x1="141" y1="89" x2="159" y2="89" stroke="#1b4681" stroke-width="2"/><line x1="141" y1="98" x2="153" y2="98" stroke="#1b4681" stroke-width="2"/>
+    <circle cx="520" cy="90" r="42" fill="#ebf2fa" stroke="#1b4681" stroke-width="2.4"/>
+    <rect x="500" y="72" width="40" height="38" rx="3" fill="white" stroke="#1b4681" stroke-width="2"/><line x1="500" y1="82" x2="540" y2="82" stroke="#1b4681" stroke-width="2"/><line x1="513" y1="82" x2="513" y2="110" stroke="#1b4681" stroke-width="1.4"/><line x1="527" y1="82" x2="527" y2="110" stroke="#1b4681" stroke-width="1.4"/><line x1="500" y1="96" x2="540" y2="96" stroke="#1b4681" stroke-width="1.4"/>
+    <rect x="900" y="58" width="200" height="64" rx="10" fill="#ebf2fa" stroke="#1b4681" stroke-width="2.4"/><text x="1000" y="98" font-size="22" text-anchor="middle">&#10003; &#10003; &#8943; &#10003;</text>
+    <circle cx="1350" cy="90" r="42" fill="#ebf2fa" stroke="#1b4681" stroke-width="2.4"/><text x="1350" y="100" font-size="30" text-anchor="middle">&#10003;</text>
+    <line x1="192" y1="90" x2="474" y2="90" stroke="#24334a" stroke-width="2" marker-end="url(#fa3)"/>
+    <line x1="562" y1="90" x2="896" y2="90" stroke="#24334a" stroke-width="2" marker-end="url(#fa3)"/>
+    <line x1="1100" y1="90" x2="1304" y2="90" stroke="#24334a" stroke-width="2" marker-end="url(#fa3)"/>
+    <circle cx="720" cy="90" r="7" fill="#337667"/><line x1="720" y1="98" x2="720" y2="140" stroke="#337667" stroke-width="2" stroke-dasharray="4 4"/>
+    <text x="720" y="172" class="cap" font-size="21" text-anchor="middle" style="fill:#337667;font-weight:700">clinician assigned (the decision)</text>
+    <text x="150" y="30" class="cap" font-size="25" text-anchor="middle">Initial assessment</text>
+    <text x="520" y="30" class="cap" font-size="25" text-anchor="middle">Service planning</text>
+    <text x="1000" y="30" class="cap" font-size="25" text-anchor="middle">Treatment block</text>
+    <text x="1350" y="30" class="cap" font-size="25" text-anchor="middle">Discharge</text>
+    <rect x="80" y="182" width="520" height="22" rx="6" fill="#e2f3e8"/><text x="340" y="199" class="cap" font-size="16" text-anchor="middle" style="fill:#1d6b3a">available at the decision: these notes form <tspan font-family="Cambria Math, Cambria, serif" font-style="italic" font-size="18">z</tspan><tspan font-size="12" baseline-shift="sub" font-style="italic">i</tspan></text>
+    <rect x="880" y="182" width="540" height="22" rx="6" fill="#eeeeec"/><text x="1150" y="199" class="cap" font-size="16" text-anchor="middle">written after the decision: excluded</text>
+  </svg>
+  <div class="cols setting-cards" style="grid-template-columns:repeat(3,1fr);gap:22px;margin-top:28px">
+    <div class="card"><h3>The partner</h3><p style="font-size:20px;margin:0">KidsAbility Centre for Child Development, a pediatric rehabilitation organization in Ontario. We study its <strong>early-years speech-language pathology (SLP)</strong> program for children with speech, language and communication needs.</p></div>
+    <div class="card"><h3>The information <span class="mth"><i>z<sub>i</sub></i></span></h3><p style="font-size:20px;margin:0">The <strong>initial assessment</strong> and <strong>service-planning</strong> notes: presenting concerns, extent of the difficulties, treatment goals, planned appointments and the support needed. Treatment and discharge notes would leak information from after the decision.</p></div>
+    <div class="card"><h3>A retrospective study</h3><p style="font-size:20px;margin:0">Instances are built from existing documentation; care actually received is not changed. For a sample of patients, <strong>SLP clinicians assigned complexity classes</strong> with the same framework the LLMs follow. These form the reference <span class="mth"><i>Y</i><span class="ss"><span>*</span><span><i>I</i></span></span></span>.</p></div>
+  </div>
+</section>
+
+<!-- 8. Our framework -->
+<section>
+  <h2><span class="kicker">Our framework</span>From clinical notes to an assignment</h2>
   <div class="flow" id="flow">
-    <div class="node" data-key="notes"><b>Clinical notes</b><span>service plan + assessment text</span></div>
+    <div class="node" data-key="notes"><b>Clinical notes</b><span class="mth" style="font-size:22px"><i>z<sub>i</sub></i></span><span>assessment + service plan</span></div>
     <div class="arrow">&#8594;</div>
-    <div class="node green" data-key="icf"><b>ICF profile</b><span>structured, evidence-quoted (LLM)</span></div>
+    <div class="node green" data-key="icf"><b>ICF profile</b><span>stage 1 (LLM <span class="mth"><i>m</i></span>), no classes, no decision context</span></div>
     <div class="arrow">&#8594;</div>
     <div class="coupled">
-      <div class="node green" data-key="assess"><b>LLM assessment</b><span id="assess-sub">class · distribution · score</span></div>
+      <div class="node green" data-key="assess"><b>LLM assessment</b><span class="mth" style="font-size:22px"><i>&#375;<sub>i</sub></i> from <span class="Lmod"></span></span><span id="assess-sub">label · distribution · score</span></div>
       <div class="arrow">&#8594;</div>
-      <div class="node green" data-key="or"><b>Decision model</b><span>balance caseload complexity (OR)</span></div>
-      <div class="coupled-caption">The coupled system we vary: context rung × output format</div>
+      <div class="node green" data-key="or"><b>Decision rule <span class="mth"><i>&#923;</i></span></b><span>model (2)–(4): minimize the workload range</span></div>
+      <div class="coupled-caption">stage 2: the operating point <span class="mth">(<i>&#960;</i>, <i>&#955;</i>)</span> we vary</div>
     </div>
     <div class="arrow">&#8594;</div>
-    <div class="node" data-key="decision"><b>Decision</b><span>new clients &#8594; clinicians</span></div>
+    <div class="node" data-key="decision"><b>Decision</b><span class="mth" style="font-size:22px"><i>&#226;</i></span><span>new patients &#8594; clinicians</span></div>
     <div class="arrow">&#8594;</div>
-    <div class="node" data-key="regret"><b>Regret</b><span>vs. clinician-label optimum</span></div>
+    <div class="node" data-key="regret"><b>Regret</b><span class="mth" style="font-size:22px"><i>R</i></span><span>under the clinicians' <span class="mth"><i>Y</i><span class="ss"><span>*</span><span><i>I</i></span></span></span></span></div>
   </div>
-  <div class="bypass"><div class="node" data-key="bypass"><b>LLM allocates directly</b><span>rungs 5–6: the LLM produces the full assignment, no OR</span></div></div>
+  <div class="bypass"><div class="node" data-key="bypass"><b>Allocation output <span class="mth">&#955;<sub>4</sub></span></b><span>at <span class="mth">&#960;<sub>5</sub></span>–<span class="mth">&#960;<sub>6</sub></span> the LLM returns the assignment itself and replaces <span class="mth"><i>&#923;</i></span></span></div></div>
   <div class="detail" id="flow-detail"></div>
 </section>
 
@@ -253,25 +485,18 @@ html, body { background: var(--bg); }
   <div class="ramp-labels"><span>one area of need · straightforward plan</span><span>more domains · contextual barriers · coordination with other providers</span></div>
   <div class="classes" id="classes"></div>
   <div class="class-detail" id="class-detail"></div>
-  <p class="note">Each class score s<sub>k</sub> is the client's complexity in the decision model. Two or more areas of need count as multiple domains. Hover a class for the clinical team's full definition.</p>
+  <p class="note">The assessment <span class="mth"><i>y<sub>i</sub></i></span> is one of these classes; its score <span class="mth"><i>s</i>(<i>y<sub>i</sub></i>)</span> is the patient's complexity in model (2)–(3). Defined with and approved by SLP clinicians. Two or more areas of need count as multiple domains. Hover a class for the clinical team's full definition.</p>
 </section>
 
-<!-- 6. Labelled dataset -->
+<!-- Labelled dataset -->
 <section>
-  <h2><span class="kicker">Test set</span>The clinician-labelled dataset</h2>
+  <h2><span class="kicker">Reference assessments <span class="mth" style="text-transform:none"><i>Y</i><span class="ss"><span>*</span><span><i>I</i></span></span></span></span>The clinician-labelled Analytic Sample</h2>
   <div class="kpis" id="kpis"></div>
   <div class="ctl" data-for="labels"><span class="lbl">Show</span><button data-k="unit" data-v="n" aria-pressed="true">Counts</button><button data-k="unit" data-v="pct">Percent</button></div>
   <div class="cols c37">
     <div><div class="plot" id="plot-class" style="height:540px"></div></div>
     <div><div class="plot" id="plot-conf" style="height:540px"></div></div>
   </div>
-</section>
-
-<!-- 8. Configuration matrix -->
-<section>
-  <h2><span class="kicker">Design</span>The configuration matrix: context rung × output</h2>
-  <div class="matrix" id="matrix"></div>
-  <div class="mx-detail" id="mx-detail"></div>
 </section>
 
 <!-- 9. Models -->
@@ -282,31 +507,37 @@ html, body { background: var(--bg); }
     <div><b>Serving</b>vLLM, bfloat16, 32k-token context</div>
     <div><b>Decoding</b>greedy (temperature 0), fixed seed</div>
     <div><b>Output</b>JSON-schema-constrained; up to 3 attempts</div>
-    <div><b>Same inputs</b>prompts, chunks and load profiles for every model</div>
+    <div><b>Same inputs</b>prompts, mixtures <span class="mth"><i>I</i></span> and states <span class="mth"><i>&#920;<sub>J</sub></i></span> for every model</div>
     <div><b>Qwen3.5</b>thinking mode switched off</div>
     <div id="pending-box"><b>Pending</b>—</div>
   </div>
 </section>
 
-<!-- 10. Scoring -->
+<!-- Scenarios: initial states and patient mixtures -->
 <section>
-  <h2><span class="kicker">Evaluation</span>How each configuration is scored</h2>
-  <div class="cols c73">
+  <h2><span class="kicker">Scenarios · robustness</span>Initial states <span class="mth"><i>&#920;<sub>J</sub></i> &#8712; &#119982;</span> and patient mixtures <span class="mth"><i>I</i> &#8712; &#8499;</span></h2>
+  <div class="cols c2" style="gap:34px">
     <div>
-      <div class="ctl"><span class="lbl">Three load profiles · clinicians A, B, C</span></div>
-      <div class="plot" id="plot-profiles" style="height:520px"></div>
-      <p class="note" id="instances-note"></p>
+      <p class="block-title"><span class="mth">&#119982;</span>: three initial states of the clinicians A, B, C</p>
+      <p class="small" id="states-note" style="margin:0 0 4px"></p>
+      <div class="plot" id="plot-profiles" style="height:470px"></div>
     </div>
     <div>
-      <div class="metric"><h3>Decision regret <span class="small">(lower is better)</span></h3>
-        <div class="formula">R = Range(x&#770;; s*) &minus; min<sub>x</sub> Range(x; s*)</div>
-        <p>Range = largest minus smallest final caseload complexity. s* = clinician class scores. 0 means the decision is as balanced as the clinician-label optimum.</p></div>
-      <div class="metric"><h3>Assignment agreement <span class="small">(%)</span></h3><p>Share of clients sent to the same clinician as a fixed clinician-optimal reference allocation.</p></div>
-      <div class="metric"><h3>Class agreement and QWK</h3><p>LLM class vs. clinician class (<span id="acc-rule">distribution: most likely class; score: nearest class score</span>).</p></div>
-      <div class="metric"><h3>Feasibility</h3><p>LLM full allocations must assign every client exactly once within each clinician's capacity.</p></div>
-      <div class="metric" id="bench-box" style="border-style:dashed"><h3>Equal-complexity benchmark <span class="small">(dashed line in the results)</span></h3><p>The same OR model with every client given the same complexity, so it only balances client counts. An assessment adds value only if it beats this line.</p></div>
+      <p class="block-title"><span class="mth">&#8499;</span>: <span id="mix-title"></span></p>
+      <p class="small" id="mix-note" style="margin:0 0 4px"></p>
+      <div class="plot" id="plot-chunks" style="height:470px"></div>
     </div>
   </div>
+  <div class="statement teal" style="margin-top:10px"><p style="font-size:19px;margin:0" id="instances-note"></p></div>
+</section>
+
+<!-- Results: accuracy -->
+<section>
+  <h2><span class="kicker">Results · accuracy</span>Do the assessments agree with the clinicians?</h2>
+  <p class="lede" id="lede-Q"></p>
+  <div class="ctl" data-for="Q"></div>
+  <div class="plot" id="plot-Q" style="height:600px"></div>
+  <div class="highlights" id="hl-Q"></div>
 </section>
 
 <!-- 11. Results A -->
@@ -407,10 +638,21 @@ const INK = "#24334a", INK2 = "#546b86", MUTED = "#898781", GRID = "#e1e0d9", AX
 // with secondary encoding, so every view also names the model (panel titles, axis labels, legends).
 const MODEL_COLORS = ["#2a78d6", "#eb6834", "#1baf7a", "#a33b74", "#7a5c00", "#4a2c8a",
                       "#2020f3", "#7a1f1f", "#55bbe7", "#df0cb5"];
-const MODELS = D.models.map((m, i) => ({ ...m, color: MODEL_COLORS[i % MODEL_COLORS.length] }));
+const ALL_MODELS = D.models.map((m, i) => ({ ...m, color: MODEL_COLORS[i % MODEL_COLORS.length] }));
+let MODELS = ALL_MODELS;  // the models shown in the results views; changed by the "Models" filter
+// Predefined model sets (order within a set = order on screen). Colours stay with the model.
+const MODEL_SETS = [
+  { k: "all", name: "All", keys: null },
+  { k: "qwen", name: "Qwen (by size)", keys: ["qwen35-0.8b", "qwen35-2b", "qwen35-4b", "qwen35-27b"] },
+  { k: "large", name: "Large", keys: ["qwen35-27b", "mistral-small-24b", "medgemma-27b"] },
+  { k: "small", name: "Small", keys: ["qwen35-4b", "gemma3-4b", "medgemma-4b", "medgemma-1.5-4b", "llama31-8b"] },
+  { k: "gemma", name: "Gemma variants", keys: ["gemma3-4b", "medgemma-4b", "medgemma-1.5-4b"] },
+].map(st => ({ ...st, models: st.keys ? st.keys.map(k => ALL_MODELS.find(m => m.key === k)).filter(Boolean) : ALL_MODELS }))
+ .filter(st => st.models.length);
+const SET_OPTIONS = MODEL_SETS.map(st => [st.k, st.name]);
 const EXCLUDED_OR = D.excluded_or || [];  // [{output, profile}] left out of the OR results
 const mName = m => m.placeholder ? `${m.name} (pending)` : m.name;
-const PLACEHOLDERS = MODELS.filter(m => m.placeholder);
+let PLACEHOLDERS = MODELS.filter(m => m.placeholder);
 const EXCLUDED = D.excluded_outputs || [];
 const OUTPUTS = [
   { key: "label", name: "Label", sub: "one class, 1–5", color: "#6250d6", dash: "solid", symbol: "circle" },
@@ -489,21 +731,35 @@ const state = {
   labels: { unit: "n" },
   A: { metric: "regret", mode: "value", prof: "all" }, B: { metric: "regret", prof: "all" },
   C: { metric: "regret", group: "output", prof: "all" }, D: { x: "qwk", y: "regret", prof: "all" }, E: { prof: "all" },
+  Q: { conf: "all", prof: "all" },
 };
+["A", "B", "C", "D", "E", "Q"].forEach(k => { state[k].set = "all"; });
 const RENDER = {};
 function buildControls(key, groups) {
   const box = document.querySelector(`.ctl[data-for="${key}"]`);
+  if (state[key].set !== undefined && MODEL_SETS.length > 1) groups = [{ label: "Models", k: "set", options: SET_OPTIONS }, ...groups];
   box.innerHTML = groups.map((g, i) => (i ? '<span class="sep"></span>' : "") + `<span class="lbl">${g.label}</span>` +
     g.options.map(([v, t]) => `<button data-k="${g.k}" data-v="${v}" aria-pressed="${state[key][g.k] === v}">${t}</button>`).join("")).join("");
 }
 document.addEventListener("click", e => {
   const b = e.target.closest(".ctl button"); if (!b) return;
   const key = b.parentElement.dataset.for; if (!key) return;
+  if (b.dataset.k === "set") { applySet(b.dataset.v); return; }
   state[key][b.dataset.k] = b.dataset.v;
   b.parentElement.querySelectorAll(`button[data-k="${b.dataset.k}"]`).forEach(x => x.setAttribute("aria-pressed", x === b));
   RENDER[key === "labels" ? "labels" : key]();
 });
 const metricOptions = keys => keys.map(k => [k, METRICS[k].short]);
+// One model set for every results view: switching it on one slide switches it everywhere.
+function applySet(v) {
+  const st = MODEL_SETS.find(x => x.k === v) || MODEL_SETS[0];
+  MODELS = st.models;
+  PLACEHOLDERS = MODELS.filter(m => m.placeholder);
+  if (typeof FAIL !== "undefined") FAIL_MODELS = MODELS.filter(m => FAIL[m.key]);
+  Object.values(state).forEach(x => { if (x.set !== undefined) x.set = st.k; });
+  document.querySelectorAll('.ctl button[data-k="set"]').forEach(x => x.setAttribute("aria-pressed", x.dataset.v === st.k));
+  ["Q", "A", "B", "C", "D", "E", "cov", "F"].forEach(k => { if (done.has(k) && RENDER[k]) { try { RENDER[k](); } catch (err) { console.error(k, err); } } });
+}
 
 // ------------------------------------------------------------------ hover panels
 function hoverPanel(selector, itemSel, panelId, texts, first) {
@@ -516,26 +772,30 @@ function hoverPanel(selector, itemSel, panelId, texts, first) {
 }
 
 // output-dependent text
-document.getElementById("assess-sub").textContent = RATING_NAMES.join(" · ");
-document.getElementById("acc-rule").textContent = [
-  OUTPUTS.some(o => o.key === "distribution") ? "distribution: most likely class" : null,
-  OUTPUTS.some(o => o.key === "score") ? "score: nearest class score" : null,
-].filter(Boolean).join("; ") || "label as given";
-document.getElementById("matrix").style.gridTemplateColumns = `300px repeat(${OUTPUTS.length}, 1fr)`;
+// paper notation: the LLM module L_m^(pi, lambda)
+const LMOD = '<i>L</i><span class="ss"><span>(<i>&#960;</i>,<i>&#955;</i>)</span><span><i>m</i></span></span>';
+document.querySelectorAll(".Lmod").forEach(el => { el.classList.add("mth"); el.innerHTML = LMOD; });
+const PI = k => `<span class="mth"><i>&#960;</i><sub>${k}</sub></span>`;
+const LAM = k => `<span class="mth"><i>&#955;</i><sub>${k}</sub></span>`;
+const SYM = html => `<span class="mth">${html}</span>`;
+const OUT_INDEX = { label: 1, distribution: 2, score: 3, allocation: 4 };
+const NSEEDS = D.optimization.n_seeds, NSCEN = D.optimization.scenario_count;
+
+document.getElementById("assess-sub").textContent = OUTPUTS.filter(o => o.key !== "allocation").map(o => o.name.toLowerCase()).join(" · ");
 
 hoverPanel("#flow", ".node", "flow-detail", {
-  notes: "<b>Clinical notes</b>Pre-treatment service-planning and assessment text for each child, de-identified. This is the unstructured information the decision depends on.",
-  icf: "<b>ICF profile (LLM)</b>Each model reads the notes once and fills a structured ICF profile with statuses, qualifiers and evidence quotes. No class is assigned here.",
-  assess: `<b>LLM assessment</b>The model rates each client's complexity from its ICF profile, with more decision context at each rung, as ${listText(RATING_NAMES.map(n => n === "class" ? "a label" : "a " + n))}.`,
-  or: "<b>Decision model (OR)</b>Assigns the new clients to clinicians within capacity, minimizing the gap between the most and least loaded clinician (Gurobi, " + D.optimization.n_seeds + " seeded optimal solutions).",
-  decision: "<b>Decision</b>An assignment of every new client to one clinician.",
-  regret: "<b>Regret</b>The decision is evaluated with the <strong>clinician</strong> classes: how far its caseload balance is from the best balance achievable with clinician labels.",
-  bypass: "<b>LLM as the decision-maker</b>At rungs 5–6 the LLM knows the clinicians and capacities, so it can also produce the full assignment itself, scored the same way.",
+  notes: `<b>Clinical notes ${SYM("<i>z<sub>i</sub></i>")}</b>The initial assessment and service-planning notes of each patient, de-identified: the unstructured information the decision depends on.`,
+  icf: "<b>Stage 1: ICF profile</b>The same model reads the notes once and builds a structured ICF profile (statuses, qualifiers, evidence quotes) without any information about the classes or the decision. All stage-2 inferences of that model share these profiles.",
+  assess: `<b>Stage 2: LLM assessment</b>From the profiles and the class definitions, the module ${SYM(LMOD)} returns ${listText(OUTPUTS.filter(o => o.key !== "allocation").map(o => `a ${o.name.toLowerCase()} (${LAM(OUT_INDEX[o.key])})`))}. Its prompt sets the operating point ${SYM("(<i>&#960;</i>, <i>&#955;</i>)")}: more decision context at each information level ${PI(1)} to ${PI(6)}.`,
+  or: `<b>Decision rule ${SYM("<i>&#923;</i>")}</b>Model (2)–(4): assign every new patient within capacity, minimizing the workload range ${SYM("<i>F</i>")}. Solved once with Gurobi; ${NSEEDS} optimal solutions ${SYM("<i>&#226;</i>")} are drawn at random from the optimal set.`,
+  decision: `<b>Decision ${SYM("<i>&#226;</i>")}</b>An assignment of every new patient to one clinician.`,
+  regret: `<b>Regret ${SYM("<i>R</i>")}</b>Each decision is evaluated under the clinicians' assessments ${SYM('<i>Y</i><span class="ss"><span>*</span><span><i>I</i></span></span>')}: its workload range minus the best achievable range ${SYM("<i>F</i><sup>*</sup>")}, as in (6).`,
 }, "assess");
+const ALLOC_FLOW_TEXT = `<b>Allocation output ${LAM(4)}</b>At ${PI(5)} and ${PI(6)} the module knows the clinicians, so it can return the assignment itself, which replaces ${SYM("<i>&#923;</i>")}. Every allocation is checked against the constraints (4), then scored with the same regret.`;
 document.querySelector('#flow').parentElement.querySelector('.bypass .node').addEventListener("mouseenter", e => {
   document.querySelectorAll("#flow .node").forEach(x => x.classList.remove("is-active"));
   e.currentTarget.classList.add("is-active");
-  document.getElementById("flow-detail").innerHTML = "<b>LLM as the decision-maker</b>At rungs 5–6 the LLM knows the clinicians and capacities, so it can also produce the full assignment itself, scored the same way.";
+  document.getElementById("flow-detail").innerHTML = ALLOC_FLOW_TEXT;
 });
 document.querySelector('.bypass .node').addEventListener("mouseleave", e => e.currentTarget.classList.remove("is-active"));
 
@@ -566,16 +826,18 @@ hoverPanel("#classes", ".class-card", "class-detail",
 // ------------------------------------------------------------------ labels
 const L = D.labels, CLASS_IDS = D.classes.map(c => String(c.id));
 const nChunks = Object.keys(L.chunks).length;
+const reused = Object.keys(L.usage || {}).some(k => Number(k) > 1);
+const nStates = Object.keys(D.profiles).length;
 document.getElementById("kpis").innerHTML = [
-  [L.all.n, "clients labelled by clinicians (class + confidence)"],
+  [L.all.n, "patients labelled by SLP clinicians (class + confidence)"],
   [L.n_icf_all, `with an ICF profile from all ${MODELS.length} models`],
-  [`${nChunks} × ${L.chunk_size}`, "class-stratified test chunks (sampled with replacement)"],
-  [nChunks * 3, "decision instances per configuration (chunks × 3 load profiles)"],
+  [`${nChunks} × ${L.chunk_size}`, `class-stratified patient mixtures ${SYM("<i>I</i> &#8712; &#8499;")} (${reused ? "some patients reused" : "each patient used once"})`],
+  [nChunks * nStates, `instances per operating point (${nChunks} mixtures × ${nStates} initial states)`],
 ].map(([v, l]) => `<div class="kpi"><div class="v">${v}</div><div class="l">${l}</div></div>`).join("");
 
 RENDER.labels = function () {
   const pct = state.labels.unit === "pct";
-  const sets = [["all", `All labelled (n=${L.all.n})`, "#9ec5f4"], ["used", `Used in test chunks (n=${L.used.n})`, "#1c5cab"]];
+  const sets = [["all", `All labelled (n=${L.all.n})`, "#9ec5f4"], ["used", `Used in the mixtures (n=${L.used.n})`, "#1c5cab"]];
   const bar = (key, field, cats) => sets.map(([s, name, color]) => {
     const counts = cats.map(c => L[s][field][c] || 0), tot = counts.reduce((a, b) => a + b, 0) || 1;
     const y = counts.map(v => pct ? 100 * v / tot : v);
@@ -583,35 +845,62 @@ RENDER.labels = function () {
       text: counts.map((v, i) => pct ? `${y[i].toFixed(0)}%` : String(v)), textposition: "outside", cliponaxis: false,
       textfont: { size: 14, color: INK2 },
       customdata: counts.map((v, i) => [v, (100 * v / tot).toFixed(1)]),
-      hovertemplate: `<b>%{x}</b><br>${name}<br>%{customdata[0]} clients (%{customdata[1]}%)<extra></extra>` };
+      hovertemplate: `<b>%{x}</b><br>${name}<br>%{customdata[0]} patients (%{customdata[1]}%)<extra></extra>` };
   });
   const lay = (title) => ({ ...BASE_LAYOUT(), title: { text: title, x: 0, font: { size: 20, color: INK } }, barmode: "group", bargap: 0.25, bargroupgap: 0.06,
-    yaxis: axis({ title: { text: pct ? "% of clients" : "clients" }, rangemode: "tozero" }), xaxis: axis({ showgrid: false }),
+    yaxis: axis({ title: { text: pct ? "% of patients" : "patients" }, rangemode: "tozero" }), xaxis: axis({ showgrid: false }),
     legend: { orientation: "h", x: 0, y: -0.14 }, margin: { l: 60, r: 10, t: 50, b: 70 } });
   draw("plot-class", bar("class", "class", CLASS_IDS), lay("Clinician class"));
   draw("plot-conf", bar("conf", "confidence", L.conf_order), lay("Clinician confidence in the label"));
 };
 
-// ------------------------------------------------------------------ design matrix
+// ------------------------------------------------------------------ operating space (Figure 4)
 (function () {
-  const box = document.getElementById("matrix"), texts = {};
-  let html = `<div class="mx-corner">context rung &#8595; &nbsp;·&nbsp; output &#8594;</div>`;
-  OUTPUTS.forEach(o => {
-    html += `<div class="mx-head" style="--c:${o.color}" data-key="o-${o.key}"><b>${o.name}</b><span>${o.sub}</span></div>`;
-    texts[`o-${o.key}`] = `<b>${o.name}.</b> ${OUTPUT_TEXT[o.key]}`;
+  const PI_NAME = ["Profile", "+ Purpose", "+ Goal", "+ Cohort", "+ Clinicians", "+ Model"];
+  const PI_TEXT = {
+    1: "the ICF profile of a single patient",
+    2: "the profile, and that its output informs the assignment of new patients to clinicians",
+    3: "the above, and that the goal is to make the final caseloads as equal as possible",
+    4: `the above, and the profiles of all ${L.chunk_size} new patients in the instance`,
+    5: `the above, and the current caseloads and capacities of the clinicians, ${SYM("<i>&#920;<sub>J</sub></i>")}`,
+    6: "the above, and the objective and constraints of (3), stated mathematically and in words",
+  };
+  const LAM_SUB = { label: "a class <i>y<sub>i</sub></i>", distribution: "a probability per class", score: "a score per patient", allocation: "the assignment <i>a</i>" };
+  const LAM_TEXT = {
+    label: `a single complexity class ${SYM("<i>y<sub>i</sub></i>")}; the assignment model uses its score ${SYM("<i>s</i>(<i>y<sub>i</sub></i>)")}`,
+    distribution: `a probability for each class; the assignment model samples class scores (${NSCEN} scenarios) and solves a scenario-based version of (3)`,
+    score: `the score of each patient directly (it receives ${SYM("<i>s</i>(&#183;)")} with the class definitions), used in place of ${SYM("<i>s</i>(<i>y<sub>i</sub></i>)")}`,
+    allocation: "an allocation of all new patients to clinicians, which replaces the assignment model; each allocation is checked against the constraints (4)",
+  };
+  const outs = [...OUTPUTS].sort((a, b) => OUT_INDEX[b.key] - OUT_INDEX[a.key]);
+  const texts = {};
+  let html = "";
+  outs.forEach(o => {
+    const l = OUT_INDEX[o.key];
+    html += `<div class="rh" style="--c:${o.color}" data-key="l-${o.key}"><b>${o.name} ${LAM(l)}</b><span>${LAM_SUB[o.key]}</span></div>`;
+    texts[`l-${o.key}`] = `<b>Output ${LAM(l)} · ${o.name}.</b> The module returns ${LAM_TEXT[o.key]}.`;
+    for (let k = 1; k <= 6; k++) {
+      const na = o.key === "allocation" && k < 5;
+      const tag = (k === 1 && o.key === "label") ? '<span class="tag">(a)</span>' : (k === 6 && o.key === "allocation") ? '<span class="tag">(b)</span>' : "";
+      const key = `p-${k}-${o.key}`;
+      html += `<div class="pt${na ? " na" : ""}" style="--c:${o.color}" data-key="${key}"><span class="dot"></span>${tag}</div>`;
+      texts[key] = na
+        ? `<b>(${PI(k)}, ${LAM(l)}) is infeasible.</b> An allocation assigns patients to clinicians, so it cannot be produced without information about the clinicians (available from ${PI(5)}).`
+        : `<b>Operating point (${PI(k)}, ${LAM(l)}).</b> The module receives ${PI_TEXT[k]}. It returns ${LAM_TEXT[o.key]}.` +
+          (k === 1 && o.key === "label" ? " This is extreme (a), the extractor." : k === 6 && o.key === "allocation" ? " This is extreme (b), the decision-maker." : "");
+    }
   });
-  RUNGS.forEach(r => {
-    html += `<div class="mx-row" data-key="r-${r.k}"><b>Rung ${r.k} · ${r.name}</b><div class="ladder">${RUNGS.map(x => `<i class="${x.k <= r.k ? "on" : ""}"></i>`).join("")}</div></div>`;
-    texts[`r-${r.k}`] = `<b>Rung ${r.k} · ${r.name}.</b> ${RUNG_TEXT[r.k]}`;
-    OUTPUTS.forEach(o => {
-      if (o.key === "allocation" && r.k < 5) { html += `<div class="mx-cell na">needs clinicians</div>`; return; }
-      const key = `c-${r.k}-${o.key}`;
-      html += `<div class="mx-cell" style="--c:${o.color}" data-key="${key}"><span class="sw"></span>R${r.k} × ${o.name}</div>`;
-      texts[key] = `<b>Rung ${r.k} × ${o.name}.</b> Sees ${r.sees}. Returns ${o.key === "allocation" ? "a full assignment" : o.sub}; decision: ${OR_TEXT[o.key]}.`;
-    });
-  });
+  html += `<div class="corner">information provided, ${SYM("<i>&#960;</i>")} &#8594;</div>`;
+  for (let k = 1; k <= 6; k++) {
+    html += `<div class="ch" data-key="pi-${k}"><b><i>&#960;</i><sub>${k}</sub></b><span>${PI_NAME[k - 1]}</span><div class="ladder">${[1, 2, 3, 4, 5, 6].map(x => `<i class="${x <= k ? "on" : ""}"></i>`).join("")}</div></div>`;
+    texts[`pi-${k}`] = `<b>Information level ${PI(k)} · ${PI_NAME[k - 1]}.</b> The module receives ${PI_TEXT[k]}.${k > 1 ? ` Each level adds to ${PI(k - 1)}.` : ""}`;
+  }
+  const box = document.getElementById("ops");
   box.innerHTML = html;
-  hoverPanel("#matrix", "[data-key]", "mx-detail", texts, "c-4-distribution");
+  const nPoints = outs.reduce((a, o) => a + (o.key === "allocation" ? 2 : 6), 0);
+  const h2 = box.closest("section").querySelector("h2");
+  h2.lastChild.textContent = `${nPoints} operating points: six levels of information × ${["", "one", "two", "three", "four"][outs.length]} outputs`;
+  hoverPanel("#ops", "[data-key]", "ops-detail", texts, "p-4-distribution");
 })();
 
 // models
@@ -643,10 +932,39 @@ RENDER.profiles = function () {
     text: profs.map(p => D.profiles[p].find(c => c.id === cid).initial_complexity.toFixed(0)), textposition: "outside", textfont: { size: 14, color: INK2 },
     customdata: profs.map(p => { const c = D.profiles[p].find(x => x.id === cid); return [c.initial_count, c.capacity - c.initial_count]; }),
     hovertemplate: `<b>%{x}</b> · Clinician ${cid}<br>current complexity %{y}<br>%{customdata[0]} current clients, room for %{customdata[1]} new<extra></extra>` }));
-  draw("plot-profiles", traces, { ...BASE_LAYOUT(), barmode: "group", bargap: 0.3, yaxis: axis({ title: { text: "current caseload complexity" }, rangemode: "tozero" }),
+  draw("plot-profiles", traces, { ...BASE_LAYOUT(), barmode: "group", bargap: 0.3, yaxis: axis({ title: { text: "current total complexity, c_j" }, rangemode: "tozero" }),
     xaxis: axis({ showgrid: false }), legend: { orientation: "h", x: 0, y: 1.12 }, margin: { l: 60, r: 10, t: 40, b: 40 } });
-  const c0 = D.profiles[profs[0]][0];
-  document.getElementById("instances-note").innerHTML = `Each clinician has ${c0.initial_count} current clients and room for ${c0.capacity - c0.initial_count} new ones. ${nChunks} chunks × 3 profiles = <b>${nChunks * 3} decision instances</b> per configuration; OR results average ${D.optimization.n_seeds} seeded optimal solutions per instance.`;
+};
+(function () {
+  const all = Object.values(D.profiles).flat();
+  const same = f => new Set(all.map(f)).size === 1;
+  const c0 = all[0];
+  document.getElementById("states-note").innerHTML =
+    `Each clinician ${SYM("<i>&#952;<sub>j</sub></i> = (<i>n<sub>j</sub></i>, <i>c<sub>j</sub></i>)")}: ` +
+    (same(c => c.initial_count) ? `${SYM("<i>n<sub>j</sub></i>")} = ${c0.initial_count} current patients` : "current patients vary") + ", " +
+    (same(c => c.capacity) ? `capacity ${SYM("<i>N<sub>j</sub></i>")} = ${c0.capacity}` : "capacities vary") +
+    `. The states differ only in how the total complexity ${SYM("<i>c<sub>j</sub></i>")} is spread.`;
+  document.getElementById("mix-title").textContent = `${nChunks} mixtures of |I| = ${L.chunk_size} new patients`;
+  document.getElementById("mix-note").innerHTML = `Drawn from the ${L.used.n} labelled patients used, stratified so each mixture keeps the overall class shares; ${reused ? "some patients appear in more than one mixture" : "each patient appears in exactly one mixture"}.`;
+  const room = c0.capacity - c0.initial_count;
+  document.getElementById("instances-note").innerHTML =
+    `<b>${nChunks} × ${nStates} = ${nChunks * nStates} instances per operating point</b> (each clinician has room for ${room} of the ${L.chunk_size} new patients). ` +
+    `Label ${LAM(1)} and score ${LAM(3)}: model (3) is solved once and ${NSEEDS} optimal solutions are drawn. ` +
+    `Distribution ${LAM(2)}: the scenario-based model uses ${NSCEN} sampled scenarios, again with ${NSEEDS} optimal solutions. ` +
+    `Allocation ${LAM(4)}: the LLM's own assignment.`;
+})();
+RENDER.chunks = function () {
+  const ids = Object.keys(L.chunks);
+  const traces = CLASS_IDS.map((k, i) => ({
+    type: "bar", orientation: "h", name: `Class ${k}`, y: ids, x: ids.map(c => L.chunks[c][k] || 0),
+    marker: { color: CLASS_RAMP[i], line: { color: SURF, width: 2 } },
+    text: ids.map(c => (L.chunks[c][k] || 0) ? String(L.chunks[c][k]) : ""), textposition: "inside", insidetextanchor: "middle",
+    textfont: { size: 14, color: i < 2 ? "#0b1d36" : "white" },
+    hovertemplate: `<b>Mixture %{y}</b><br>Class ${k}: %{x} patients<extra></extra>` }));
+  draw("plot-chunks", traces, { ...BASE_LAYOUT(), barmode: "stack", bargap: 0.28,
+    xaxis: axis({ title: { text: "new patients per class (clinician labels)" }, range: [0, L.chunk_size], dtick: 5 }),
+    yaxis: axis({ showgrid: false, autorange: "reversed", tickfont: { size: 15, color: INK } }),
+    legend: { orientation: "h", x: 0, y: 1.12, traceorder: "normal" }, margin: { l: 50, r: 10, t: 40, b: 50 } });
 };
 
 // ------------------------------------------------------------------ results helpers
@@ -724,6 +1042,55 @@ function bestText(metric, prof) {
     return best ? `<b>${m.short}</b>: R${best.r} × ${best.o} (${fmt(best.v, M.d)}${M.unit})` : "";
   }).filter(Boolean).join(" &nbsp;·&nbsp; ");
 }
+
+// ------------------------------------------------------------------ accuracy view: QWK by information level
+const HAS_CONF = D.cells.some(c => c.by_conf);
+const CONF_LEVELS = (L.conf_order || []).filter(c => c !== "Missing");
+buildControls("Q", [
+  ...(HAS_CONF ? [{ label: "Clinician confidence", k: "conf", options: [["all", "All"], ...CONF_LEVELS.map(c => [c, c])] }] : []),
+  { label: "Initial state", k: "prof", options: PROFILE_OPTIONS },
+]);
+document.getElementById("lede-Q").innerHTML =
+  `Quadratic weighted kappa between ${SYM("<i>&#375;<sub>i</sub></i>")} and the clinicians' class (distribution: most likely class; score: nearest class score). ` +
+  `1 = perfect, 0 = chance. At ${PI(5)}–${PI(6)} the ratings depend on the initial state; "All" pools the three.`;
+RENDER.Q = function () {
+  const { conf, prof } = state.Q, outs = OUTPUTS.filter(o => o.key !== "allocation");
+  const shown = MODELS.filter(m => !m.placeholder);
+  const src = c => { const s = stats(c, prof); if (!s) return null; return conf === "all" ? s : (s.by_conf || {})[conf] || null; };
+  const vals = [];
+  shown.forEach(m => outs.forEach(o => RUNGS.forEach(r => { const s = src(cell(m.key, r.k, o.key)); if (s && s.qwk !== null && s.qwk !== undefined) vals.push(s.qwk); })));
+  const lo = vals.length ? Math.min(0, ...vals) : 0, hi = vals.length ? Math.max(...vals) : 1;
+  const yr = [lo - 0.05, Math.min(1.02, hi + 0.08)];
+  const n = outs.length, gap = 0.035, w = (1 - gap * (n - 1)) / n;
+  const traces = [], ann = [], shapes = [];
+  const layout = { ...BASE_LAYOUT(), margin: { l: 70, r: 20, t: 74, b: 56 }, legend: { orientation: "h", x: 0, y: 1.2, font: { size: 15 } } };
+  outs.forEach((o, i) => {
+    const sfx = i ? String(i + 1) : "", x0 = i * (w + gap);
+    layout[`xaxis${sfx}`] = axis({ domain: [x0, x0 + w], tickvals: RUNGS.map(r => r.k), ticktext: RUNGS.map(r => `&#960;<sub>${r.k}</sub>`), range: [0.6, 6.4], showgrid: false, tickfont: { size: 16, color: INK } });
+    layout[`yaxis${sfx}`] = axis({ range: yr, anchor: `x${sfx}`, title: { text: i === 0 ? "QWK vs. clinicians (higher is better)" : "" }, showticklabels: i === 0, zeroline: true, zerolinewidth: 1.5 });
+    ann.push({ text: `<b>${o.name}</b> &#955;<sub>${OUT_INDEX[o.key]}</sub>`, xref: "paper", yref: "paper", x: x0 + w / 2, y: 1.02, showarrow: false, font: { size: 18, color: o.color }, xanchor: "center", yanchor: "bottom" });
+    shown.forEach(m => {
+      const pts = RUNGS.map(r => ({ r: r.k, s: src(cell(m.key, r.k, o.key)) }));
+      traces.push({ type: "scatter", mode: "lines+markers", xaxis: `x${sfx}`, yaxis: `y${sfx}`, name: mName(m), legendgroup: m.key, showlegend: i === 0,
+        x: pts.map(p => p.r), y: pts.map(p => p.s && p.s.qwk !== undefined ? p.s.qwk : null),
+        line: { color: m.color, width: 2.5 }, marker: { color: m.color, size: 9, line: { color: SURF, width: 1.5 } },
+        customdata: pts.map(p => [p.s ? p.s.n_pairs || 0 : 0, p.r >= 5 && prof === "all" ? "ratings (3 states pooled)" : "patients"]),
+        hovertemplate: `<b>${m.name}</b><br>&#960;<sub>%{x}</sub> × ${o.name}${conf !== "all" ? `<br>${conf} confidence` : ""}<br>QWK: <b>%{y:.3f}</b><br>%{customdata[0]} %{customdata[1]}<extra></extra>` });
+    });
+  });
+  layout.annotations = ann;
+  draw("plot-Q", traces, layout);
+  const used = (L.used && L.used.confidence) || {};
+  const best = shown.map(m => {
+    let b = null;
+    outs.forEach(o => RUNGS.forEach(r => { const s = src(cell(m.key, r.k, o.key)); if (s && s.qwk !== null && s.qwk !== undefined && (!b || s.qwk > b.v)) b = { v: s.qwk, r: r.k, o: OUT_INDEX[o.key] }; }));
+    return b ? `<b>${m.short}</b>: ${b.v.toFixed(2)} at (${PI(b.r)}, ${LAM(b.o)})` : "";
+  }).filter(Boolean).join(" &nbsp;·&nbsp; ");
+  const nNote = CONF_LEVELS.map(c => `${c} ${used[c] ?? "?"}`).join(" · ");
+  const small = conf !== "all" && (used[conf] || 0) < 30 ? ` <b>Only ${used[conf] || 0} patients: QWK is unstable at this level.</b>` : "";
+  document.getElementById("hl-Q").innerHTML = `<b>Best per model:</b> ${best || "—"}<br><span class="small">Patients in the mixtures by clinician confidence: ${nNote}.${small}` +
+    (HAS_CONF ? "" : " Confidence filter unavailable: rebuild deck_data.json with the current build_labelled_deck.py collect.") + "</span>";
+};
 
 // ------------------------------------------------------------------ view A: heatmap per model
 buildControls("A", [
@@ -1032,7 +1399,7 @@ RENDER.cov = function () {
     { ...BASE_LAYOUT(), title: { text: `Instances evaluated per configuration (of ${nChunks * 3})`, x: 0, font: { size: 19 } }, plot_bgcolor: "#f4f4f2",
       yaxis: axis({ autorange: "reversed", showgrid: false, tickmode: "array", tickvals: rows, ticktext: rows, tickfont: { size: rows.length > 24 ? 11 : 13, color: INK } }), xaxis: axis({ side: "top", showgrid: false }), margin: { l: 190, r: 10, t: 70, b: 10 } });
 };
-if (!UB) document.getElementById("bench-box").style.display = "none";
+if (!UB && document.getElementById("bench-box")) document.getElementById("bench-box").style.display = "none";
 (function caveats() {
   const dist = D.cells.filter(c => c.output === "distribution");
   const failed = dist.reduce((a, c) => a + ((c.statuses || {}).solve_failed || 0), 0), total = dist.reduce((a, c) => a + (c.n_expected || 0), 0);
@@ -1061,7 +1428,7 @@ if (!UB) document.getElementById("bench-box").style.display = "none";
 // Status colours are reserved for failure states; every failure segment also has a hatch,
 // a legend entry and a count in its tooltip, so no state is identified by colour alone.
 const FAIL = D.failures || {};
-const FAIL_MODELS = MODELS.filter(m => FAIL[m.key]);
+let FAIL_MODELS = MODELS.filter(m => FAIL[m.key]);
 const OR_STATUS = [
   ["ok", "Solved", "#cfe0f5", ""],
   ["solve_failed", "Solve failed (time limit)", "#e9a21a", ""],
@@ -1083,7 +1450,7 @@ const ALLOC_BUCKETS = [
 ];
 const failOutputs = o => o === "all" ? ["label", "distribution", "score"] : [o];
 const pattern = p => p ? { shape: p, fillmode: "overlay", fgcolor: "white", fgopacity: 0.5, size: 8, solidity: 0.25 } : undefined;
-state.F = { output: "all", unit: "pct", stage: "ratings" };
+state.F = { output: "all", unit: "pct", stage: "ratings", set: state.A.set };
 buildControls("F", [
   { label: "Rating output", k: "output", options: [["all", "All"], ["label", "Label"], ["distribution", "Distribution"], ["score", "Score"]] },
   { label: "Right panel", k: "stage", options: [["ratings", "LLM ratings"], ["alloc", "LLM allocations"]] },
@@ -1168,7 +1535,7 @@ RENDER.F = function () {
 };
 
 // ------------------------------------------------------------------ lazy rendering
-const SLIDE_RENDERS = { "plot-class": "labels", "plot-profiles": "profiles",
+const SLIDE_RENDERS = { "plot-class": "labels", "plot-profiles": "profiles", "plot-chunks": "chunks", "plot-Q": "Q",
   "plot-A": "A", "plot-B": "B", "plot-C": "C", "plot-D": "D", "plot-E1": "E", "plot-cov": "cov", "plot-F1": "F" };
 const done = new Set();
 function renderSlide(slide) {
