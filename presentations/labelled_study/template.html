@@ -228,6 +228,9 @@ html, body { background: var(--bg); }
 .ops .corner { font-size: 15px; color: var(--ink-2); display: flex; align-items: center; justify-content: flex-end; padding-right: 12px; text-align: right; }
 .ops .pt:not(.na):hover, .ops .pt.is-active, .ops .rh:hover, .ops .rh.is-active, .ops .ch:hover, .ops .ch.is-active { box-shadow: 0 0 0 3px var(--accent); }
 
+.takeaways { background: var(--accent-soft); border-left: 5px solid var(--accent); border-radius: 0 10px 10px 0; padding: 8px 16px; margin-top: 6px; font-size: 18px; line-height: 1.38; }
+.takeaways b.tt { color: var(--accent); text-transform: uppercase; letter-spacing: .05em; font-size: 14px; display: block; margin-bottom: 2px; }
+.takeaways ul { margin: 0 0 0 1.1em; } .takeaways li { margin: 0 0 2px; }
 .reveal .slide-number { background: transparent; color: var(--ink-2); font-size: 15px; }
 .reveal .progress { color: var(--accent); }
 </style>
@@ -536,7 +539,10 @@ html, body { background: var(--bg); }
   <h2><span class="kicker">Results · accuracy</span>Do the assessments agree with the clinicians?</h2>
   <p class="lede" id="lede-Q"></p>
   <div class="ctl" data-for="Q"></div>
-  <div class="plot" id="plot-Q" style="height:560px"></div>
+  <div class="plot" id="plot-Q" style="height:470px"></div>
+  <div class="takeaways"><b class="tt">Takeaways</b><ul>
+    <li><strong>Large models agree more with the clinicians</strong>, and more information helps them: mean QWK rises from 0.21–0.23 at &#960;<sub>1</sub>–&#960;<sub>3</sub> to 0.38 at &#960;<sub>4</sub>. The cohort (&#960;<sub>4</sub>) is the peak; adding the clinicians (&#960;<sub>5</sub>) and the model (&#960;<sub>6</sub>) does not help further.</li>
+    <li><strong>Small models gain little or nothing from more information</strong> (mean QWK 0.12 at &#960;<sub>1</sub>, 0.09 at &#960;<sub>6</sub>). Qwen3.5 4B is the exception and follows the large-model pattern.</li></ul></div>
   <div class="highlights" id="hl-Q"></div>
 </section>
 
@@ -545,7 +551,10 @@ html, body { background: var(--bg); }
   <h2><span class="kicker">Results · performance</span>Which operating points lead to good decisions?</h2>
   <p class="lede" id="lede-A"></p>
   <div class="ctl" data-for="A"></div>
-  <div class="plot" id="plot-A" style="height:600px"></div>
+  <div class="plot" id="plot-A" style="height:505px"></div>
+  <div class="takeaways"><b class="tt">Takeaways</b><ul>
+    <li><strong>Larger models tend to lead to better decisions</strong> (lowest regret 0.71 for Qwen3.5 27B and MedGemma 27B), <strong>but size is not decisive:</strong> Qwen3.5 4B (best 0.79) comes close to them and on average matches Mistral Small 24B.</li>
+    <li><strong>As decision-makers (&#955;<sub>4</sub>), small models often fail to produce a feasible allocation:</strong> none for Gemma 3 4B and MedGemma 4B, 3–4 of 24 for Qwen3.5 0.8B, 7–11 of 24 for MedGemma 1.5 4B.</li></ul></div>
   <div class="highlights" id="hl-A"></div>
 </section>
 
@@ -554,7 +563,10 @@ html, body { background: var(--bg); }
   <h2><span class="kicker">Results · robustness</span>How much does regret vary across scenarios?</h2>
   <p class="lede" id="lede-B"></p>
   <div class="ctl" data-for="B"></div>
-  <div class="plot" id="plot-B" style="height:690px"></div>
+  <div class="plot" id="plot-B" style="height:590px"></div>
+  <div class="takeaways"><b class="tt">Takeaways</b><ul>
+    <li><strong>Large models are more robust:</strong> their regret varies less across patient mixtures and initial states (average spread over the instances, SD 0.30–0.39, vs. 0.36–0.52 for the small models).</li>
+    <li><strong>Among the small models, Qwen3.5 4B is again close to the large ones</strong>, while MedGemma 1.5 4B is the least robust.</li></ul></div>
 </section>
 
 <!-- 13. Results C -->
@@ -570,7 +582,10 @@ html, body { background: var(--bg); }
   <h2><span class="kicker">Results · accuracy and performance</span>Does class accuracy translate into better decisions?</h2>
   <p class="lede">Each marker is one operating point (number = information level &#960;<sub>k</sub>). Colour = model, shape = output. Click a legend entry to hide or show it.</p>
   <div class="ctl" data-for="D"></div>
-  <div class="plot" id="plot-D" style="height:650px"></div>
+  <div class="plot" id="plot-D" style="height:560px"></div>
+  <div class="takeaways"><b class="tt">Takeaways</b><ul>
+    <li><strong>Largely yes:</strong> operating points with higher QWK lead to lower regret, for large and small models alike (Spearman &#961; = &#8722;0.86 for the large models, &#8722;0.75 for the small ones, across their operating points).</li>
+    <li><strong>The link is weaker within some small models</strong>, e.g. Qwen3.5 4B (&#961; = &#8722;0.23) and Llama 3.1 8B (&#8722;0.43): for them, better classes do not reliably mean better decisions.</li></ul></div>
 </section>
 
 <!-- 15. Results E -->
