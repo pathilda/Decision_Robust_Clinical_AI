@@ -536,14 +536,14 @@ html, body { background: var(--bg); }
   <h2><span class="kicker">Results · accuracy</span>Do the assessments agree with the clinicians?</h2>
   <p class="lede" id="lede-Q"></p>
   <div class="ctl" data-for="Q"></div>
-  <div class="plot" id="plot-Q" style="height:600px"></div>
+  <div class="plot" id="plot-Q" style="height:560px"></div>
   <div class="highlights" id="hl-Q"></div>
 </section>
 
 <!-- 11. Results A -->
 <section>
-  <h2><span class="kicker">Results</span><span class="view-tag">VIEW A</span>The matrix, one panel per model</h2>
-  <p class="lede">Read across a row to compare outputs, down a column to compare rungs, across panels to compare models.</p>
+  <h2><span class="kicker">Results · performance</span>Which operating points lead to good decisions?</h2>
+  <p class="lede" id="lede-A"></p>
   <div class="ctl" data-for="A"></div>
   <div class="plot" id="plot-A" style="height:600px"></div>
   <div class="highlights" id="hl-A"></div>
@@ -551,46 +551,37 @@ html, body { background: var(--bg); }
 
 <!-- 12. Results B -->
 <section>
-  <h2><span class="kicker">Results</span><span class="view-tag">VIEW B</span>Models side by side in every cell</h2>
-  <p class="lede">Box = spread over instances (chunk × initial caseload); line = median, dashed tick = mean. Models run top to bottom in legend order; LLM allocation has its own axis.</p>
+  <h2><span class="kicker">Results · robustness</span>How much does regret vary across scenarios?</h2>
+  <p class="lede" id="lede-B"></p>
   <div class="ctl" data-for="B"></div>
   <div class="plot" id="plot-B" style="height:690px"></div>
 </section>
 
 <!-- 13. Results C -->
 <section>
-  <h2><span class="kicker">Results</span><span class="view-tag">VIEW C</span>Walking the matrix: what each added piece of context does</h2>
+  <h2><span class="kicker">Results · robustness</span>Overview: regret across information levels</h2>
+  <p class="lede" id="lede-C"></p>
   <div class="ctl" data-for="C"></div>
   <div class="plot" id="plot-C" style="height:650px"></div>
 </section>
 
 <!-- 14. Results D -->
 <section>
-  <h2><span class="kicker">Results</span><span class="view-tag">VIEW D</span>Does class accuracy translate into better decisions?</h2>
-  <p class="lede">Each marker is one configuration (number = rung). Colour = model, shape = output. Click a legend entry to hide or show it.</p>
+  <h2><span class="kicker">Results · accuracy and performance</span>Does class accuracy translate into better decisions?</h2>
+  <p class="lede">Each marker is one operating point (number = information level &#960;<sub>k</sub>). Colour = model, shape = output. Click a legend entry to hide or show it.</p>
   <div class="ctl" data-for="D"></div>
   <div class="plot" id="plot-D" style="height:650px"></div>
 </section>
 
 <!-- 15. Results E -->
 <section>
-  <h2><span class="kicker">Results</span><span class="view-tag">VIEW E</span>LLM full allocation vs. OR on LLM ratings (rungs 5–6)</h2>
+  <h2><span class="kicker">Results · the LLM as decision-maker</span>LLM allocation &#955;<sub>4</sub> vs. the decision rule on LLM assessments (&#960;<sub>5</sub>–&#960;<sub>6</sub>)</h2>
   <div class="ctl" data-for="E"></div>
   <div class="cols c73">
-    <div><div class="plot" id="plot-E1" style="height:620px"></div></div>
-    <div><div class="plot" id="plot-E2" style="height:620px"></div></div>
+    <div><div class="plot" id="plot-E1" style="height:590px"></div></div>
+    <div><div class="plot" id="plot-E2" style="height:590px"></div></div>
   </div>
-</section>
-
-<!-- 16. Coverage -->
-<section>
-  <h2><span class="kicker">Caveats</span>What the numbers rest on</h2>
-  <div class="cols c37">
-    <div><div class="plot" id="plot-cov" style="height:690px"></div></div>
-    <div>
-      <div class="statement warn"><p class="block-title">Read with care</p><ul id="caveats" style="font-size:19px"></ul></div>
-    </div>
-  </div>
+  <div class="highlights" id="note-E"></div>
 </section>
 
 <!-- 16b. Failures -->
@@ -602,6 +593,7 @@ html, body { background: var(--bg); }
     <div><div class="plot" id="plot-F2" style="height:600px"></div></div>
   </div>
   <div class="highlights" id="hl-F"></div>
+  <p class="note" id="note-F"></p>
 </section>
 
 <!-- 17. Discussion -->
@@ -610,11 +602,11 @@ html, body { background: var(--bg); }
   <div class="cols c2">
     <div class="card"><h3>Which view answers which question?</h3>
       <ul style="font-size:20px">
-        <li><strong>A · Matrix per model:</strong> where in the design a model does well</li>
-        <li><strong>B · Models in every cell:</strong> which model wins for a given configuration</li>
-        <li><strong>C · Walking the matrix:</strong> the effect of adding context, or switching output</li>
-        <li><strong>D · Accuracy vs. decision:</strong> whether better classes mean better decisions</li>
-        <li><strong>E · Direct allocation:</strong> the LLM as decision-maker vs. LLM + OR</li></ul></div>
+        <li><strong>Accuracy:</strong> how well each operating point assesses patients (QWK), by clinician confidence</li>
+        <li><strong>Performance:</strong> where in the operating space each model leads to good decisions (mean regret)</li>
+        <li><strong>Robustness:</strong> how much regret varies across patient mixtures and initial states</li>
+        <li><strong>Accuracy vs. performance:</strong> whether better classes mean better decisions</li>
+        <li><strong>LLM as decision-maker:</strong> its own allocation vs. the decision rule on its assessments</li></ul></div>
     <div class="card"><h3>Next steps</h3><ul style="font-size:20px" id="next-steps"></ul></div>
   </div>
 </section>
@@ -976,7 +968,7 @@ const UB = D.uniform_benchmark || null;
 const BENCH_NAME = "Equal-complexity benchmark";
 const BENCH_COLOR = "#5f5e5a";
 const ALLOC_SEQ = [[0, "#fff6e0"], [0.3, "#fbd78a"], [0.65, "#e9a21a"], [1, "#8f5600"]];
-const rungLabel = r => `Rung ${r} · ${RUNGS[r - 1].name}`;
+const rungLabel = r => `π<sub>${r}</sub> · ${RUNGS[r - 1].name}`;
 function stats(c, prof) {
   if (!c) return null;
   if (!prof || prof === "all") return c;
@@ -1039,96 +1031,35 @@ function bestText(metric, prof) {
     let best = null;
     RUNGS.forEach(r => colsFor(metric).forEach(o => { const v = value(metric, cell(m.key, r.k, o.key), prof);
       if (v !== null && (best === null || (M.better > 0 ? v > best.v : v < best.v))) best = { v, r: r.k, o: o.name }; }));
-    return best ? `<b>${m.short}</b>: R${best.r} × ${best.o} (${fmt(best.v, M.d)}${M.unit})` : "";
+    return best ? `<b>${m.short}</b>: (π<sub>${best.r}</sub>, ${best.o}) ${fmt(best.v, M.d)}${M.unit}` : "";
   }).filter(Boolean).join(" &nbsp;·&nbsp; ");
 }
 
-// ------------------------------------------------------------------ accuracy view: QWK by information level
-const HAS_CONF = D.cells.some(c => c.by_conf);
-const CONF_LEVELS = (L.conf_order || []).filter(c => c !== "Missing");
-buildControls("Q", [
-  ...(HAS_CONF ? [{ label: "Clinician confidence", k: "conf", options: [["all", "All"], ...CONF_LEVELS.map(c => [c, c])] }] : []),
-  { label: "Initial state", k: "prof", options: PROFILE_OPTIONS },
-]);
-document.getElementById("lede-Q").innerHTML =
-  `Quadratic weighted kappa between ${SYM("<i>&#375;<sub>i</sub></i>")} and the clinicians' class (distribution: most likely class; score: nearest class score). ` +
-  `1 = perfect, 0 = chance. At ${PI(5)}–${PI(6)} the ratings depend on the initial state; "All" pools the three.`;
-RENDER.Q = function () {
-  const { conf, prof } = state.Q, outs = OUTPUTS.filter(o => o.key !== "allocation");
-  const shown = MODELS.filter(m => !m.placeholder);
-  const src = c => { const s = stats(c, prof); if (!s) return null; return conf === "all" ? s : (s.by_conf || {})[conf] || null; };
-  const vals = [];
-  shown.forEach(m => outs.forEach(o => RUNGS.forEach(r => { const s = src(cell(m.key, r.k, o.key)); if (s && s.qwk !== null && s.qwk !== undefined) vals.push(s.qwk); })));
-  const lo = vals.length ? Math.min(0, ...vals) : 0, hi = vals.length ? Math.max(...vals) : 1;
-  const yr = [lo - 0.05, Math.min(1.02, hi + 0.08)];
-  const n = outs.length, gap = 0.035, w = (1 - gap * (n - 1)) / n;
-  const traces = [], ann = [], shapes = [];
-  const layout = { ...BASE_LAYOUT(), margin: { l: 70, r: 20, t: 74, b: 56 }, legend: { orientation: "h", x: 0, y: 1.2, font: { size: 15 } } };
-  outs.forEach((o, i) => {
-    const sfx = i ? String(i + 1) : "", x0 = i * (w + gap);
-    layout[`xaxis${sfx}`] = axis({ domain: [x0, x0 + w], tickvals: RUNGS.map(r => r.k), ticktext: RUNGS.map(r => `&#960;<sub>${r.k}</sub>`), range: [0.6, 6.4], showgrid: false, tickfont: { size: 16, color: INK } });
-    layout[`yaxis${sfx}`] = axis({ range: yr, anchor: `x${sfx}`, title: { text: i === 0 ? "QWK vs. clinicians (higher is better)" : "" }, showticklabels: i === 0, zeroline: true, zerolinewidth: 1.5 });
-    ann.push({ text: `<b>${o.name}</b> &#955;<sub>${OUT_INDEX[o.key]}</sub>`, xref: "paper", yref: "paper", x: x0 + w / 2, y: 1.02, showarrow: false, font: { size: 18, color: o.color }, xanchor: "center", yanchor: "bottom" });
-    shown.forEach(m => {
-      const pts = RUNGS.map(r => ({ r: r.k, s: src(cell(m.key, r.k, o.key)) }));
-      traces.push({ type: "scatter", mode: "lines+markers", xaxis: `x${sfx}`, yaxis: `y${sfx}`, name: mName(m), legendgroup: m.key, showlegend: i === 0,
-        x: pts.map(p => p.r), y: pts.map(p => p.s && p.s.qwk !== undefined ? p.s.qwk : null),
-        line: { color: m.color, width: 2.5 }, marker: { color: m.color, size: 9, line: { color: SURF, width: 1.5 } },
-        customdata: pts.map(p => [p.s ? p.s.n_pairs || 0 : 0, p.r >= 5 && prof === "all" ? "ratings (3 states pooled)" : "patients"]),
-        hovertemplate: `<b>${m.name}</b><br>&#960;<sub>%{x}</sub> × ${o.name}${conf !== "all" ? `<br>${conf} confidence` : ""}<br>QWK: <b>%{y:.3f}</b><br>%{customdata[0]} %{customdata[1]}<extra></extra>` });
-    });
-  });
-  layout.annotations = ann;
-  draw("plot-Q", traces, layout);
-  const used = (L.used && L.used.confidence) || {};
-  const best = shown.map(m => {
-    let b = null;
-    outs.forEach(o => RUNGS.forEach(r => { const s = src(cell(m.key, r.k, o.key)); if (s && s.qwk !== null && s.qwk !== undefined && (!b || s.qwk > b.v)) b = { v: s.qwk, r: r.k, o: OUT_INDEX[o.key] }; }));
-    return b ? `<b>${m.short}</b>: ${b.v.toFixed(2)} at (${PI(b.r)}, ${LAM(b.o)})` : "";
-  }).filter(Boolean).join(" &nbsp;·&nbsp; ");
-  const nNote = CONF_LEVELS.map(c => `${c} ${used[c] ?? "?"}`).join(" · ");
-  const small = conf !== "all" && (used[conf] || 0) < 30 ? ` <b>Only ${used[conf] || 0} patients: QWK is unstable at this level.</b>` : "";
-  document.getElementById("hl-Q").innerHTML = `<b>Best per model:</b> ${best || "—"}<br><span class="small">Patients in the mixtures by clinician confidence: ${nNote}.${small}` +
-    (HAS_CONF ? "" : " Confidence filter unavailable: rebuild deck_data.json with the current build_labelled_deck.py collect.") + "</span>";
-};
-
-// ------------------------------------------------------------------ view A: heatmap per model
-buildControls("A", [
-  { label: "Metric", k: "metric", options: metricOptions(["regret", "assign", "exact", "qwk", "mae", "distinct"]) },
-  { label: "Initial caseload", k: "prof", options: PROFILE_OPTIONS },
-  { label: "Show", k: "mode", options: [["value", "Value"], ["delta", "Δ vs. R1 × Label"]] },
-]);
-RENDER.A = function () {
-  const { metric, mode, prof } = state.A, M = METRICS[metric], cols = colsFor(metric);
-  const ready = MODELS.filter(m => !m.placeholder), better = M.better || 1;
-  const val = (m, r, o) => {
-    let x = value(metric, cell(m.key, r, o.key), prof);
-    if (mode === "delta" && x !== null) { const b = value(metric, cell(m.key, 1, "label"), prof); x = b === null ? null : x - b; }
-    return x;
-  };
-  // Label and distribution share one colour scale; LLM allocation gets its own, so the
-  // (much larger) allocation values do not wash out the differences between rating outputs.
+// ------------------------------------------------------------------ shared plot builders for accuracy / performance
+// Grid: one heatmap panel per model, information level (rows) x output (columns).
+// val(m, r, o) -> number | null; hover(m, r, o) -> html; star(m, r, o) -> bool (fewer instances than planned).
+function gridPlot(id, { cols, val, M, hover, star }) {
+  const ready = MODELS.filter(m => !m.placeholder);
   const groups = [cols.filter(o => o.key !== "allocation"), cols.filter(o => o.key === "allocation")].filter(g => g.length).map(g => {
-    const vals = []; ready.forEach(m => RUNGS.forEach(r => g.forEach(o => { const x = val(m, r.k, o); if (x !== null) vals.push(mode === "delta" ? x * better : x); })));
+    const vals = []; ready.forEach(m => RUNGS.forEach(r => g.forEach(o => { const x = val(m, r.k, o); if (x !== null) vals.push(x); })));
     let lo = vals.length ? Math.min(...vals) : 0, hi = vals.length ? Math.max(...vals) : 1;
-    if (mode === "delta") { const a = Math.max(Math.abs(lo), Math.abs(hi)) || 1; lo = -a; hi = a; }
     if (hi - lo < 1e-12) hi = lo + 1e-9;
     const isAlloc = g[0].key === "allocation";
-    let cs = mode === "delta" ? DIV : (isAlloc ? ALLOC_SEQ : SEQ);
-    if (mode !== "delta" && M.better < 0) cs = cs.map(([p], j) => [p, cs[cs.length - 1 - j][1]]);
+    let cs = isAlloc ? ALLOC_SEQ : SEQ;
+    if (M.better < 0) cs = cs.map(([p], j) => [p, cs[cs.length - 1 - j][1]]);
     return { g, lo, hi, cs, isAlloc };
   });
-  // Up to 5 panels per row; more models wrap onto a second row (2 x 5 for ten models).
   const n = MODELS.length, perRow = n <= 5 ? n : Math.ceil(n / 2), nRows = Math.ceil(n / perRow), compact = nRows > 1;
   const gap = compact ? 0.025 : 0.035, right = 0.1, w = (1 - right - gap * (perRow - 1)) / perRow;
-  const PX = 600, top = compact ? 58 : 82, rowGapPx = compact ? 62 : 0;
+  const PX = document.getElementById(id).clientHeight || 600, top = compact ? 58 : 82, rowGapPx = compact ? 62 : 0;
   const rowH = (1 - (rowGapPx / (PX - top - 20)) * (nRows - 1)) / nRows, rowGap = rowGapPx / (PX - top - 20);
-  const traces = [], ann = [], layout = { ...BASE_LAYOUT(), height: PX, margin: { l: compact ? 165 : 185, r: 10, t: top, b: 20 }, plot_bgcolor: "#f4f4f2" };
+  const traces = [], ann = [], layout = { ...BASE_LAYOUT(), height: PX, margin: { l: compact ? 150 : 165, r: 10, t: top, b: 20 }, plot_bgcolor: "#f4f4f2" };
   const lastReady = ready.length ? ready[ready.length - 1].key : null;
   const SHORT_OUT = { label: "Label", distribution: "Dist.", score: "Score", allocation: "Alloc." };
   const colName = o => compact ? SHORT_OUT[o.key] : o.name;
-  const xs = cols.map(colName), ys = RUNGS.map(r => compact ? `R${r.k} · ${r.name}` : rungLabel(r.k));
-  const yName = k => compact ? `R${k} · ${RUNGS[k - 1].name}` : rungLabel(k);
+  const xs = cols.map(colName);
+  const yName = k => `π${k} · ${RUNGS[k - 1].name}`;
+  const ys = RUNGS.map(r => yName(r.k));
   const cellFont = compact ? 12 : 15;
   MODELS.forEach((m, i) => {
     const sfx = i ? i + 1 : "", xa = `x${sfx}`, ya = `y${sfx}`, col = i % perRow, row = Math.floor(i / perRow);
@@ -1140,52 +1071,130 @@ RENDER.A = function () {
     const titleY = y1 + (compact ? 30 : 48) / (PX - top - 20);
     ann.push({ text: `<b>${m.name}</b>`, xref: "paper", yref: "paper", x: x0 + w / 2, y: titleY, yanchor: "bottom", showarrow: false,
       font: { size: compact ? 16 : 19, color: m.placeholder ? MUTED : (m.color === "#1baf7a" ? "#127a55" : m.color) } });
-    const hasData = RUNGS.some(r => cols.some(o => value(metric, cell(m.key, r.k, o.key), prof) !== null));
+    const hasData = RUNGS.some(r => cols.some(o => val(m, r.k, o) !== null));
     if (m.placeholder || !hasData) {
-      ann.push({ text: m.placeholder ? "<b>Results pending</b>" : "<b>No results</b><br>rerun dr.evaluate", xref: "paper", yref: "paper", x: x0 + w / 2, y: y1 - rowH / 2,
+      ann.push({ text: m.placeholder ? "<b>Results pending</b>" : "<b>No results</b>", xref: "paper", yref: "paper", x: x0 + w / 2, y: y1 - rowH / 2,
         showarrow: false, font: { size: compact ? 14 : 18, color: INK2 }, bgcolor: "white", bordercolor: AXIS, borderpad: 10 });
       return;
     }
     groups.forEach((G, gi) => {
       const z = RUNGS.map(r => G.g.map(o => val(m, r.k, o)));
-      const zc = z.map(row => row.map(v => v === null ? null : (mode === "delta" ? v * better : v)));
       const two = groups.length > 1;
-      // Each trace spans every column (blank outside its group): a one-column heatmap does not draw.
-      const zFull = RUNGS.map((r, ri) => cols.map(o => { const k = G.g.indexOf(o); return k < 0 ? null : zc[ri][k]; }));
+      const zFull = RUNGS.map((r, ri) => cols.map(o => { const k = G.g.indexOf(o); return k < 0 ? null : z[ri][k]; }));
       traces.push({ type: "heatmap", x: xs, y: ys, z: zFull, xaxis: xa, yaxis: ya, xgap: 3, ygap: 3, zmin: G.lo, zmax: G.hi, colorscale: G.cs,
         showscale: m.key === lastReady,
         colorbar: { thickness: 12, len: two ? (gi ? 0.36 : 0.56) : 0.9, y: two ? (gi ? 0 : 1) : 0.5, yanchor: two ? (gi ? "bottom" : "top") : "middle",
           x: 1 - right + 0.012, xanchor: "left", xpad: 4, tickfont: { size: 12, color: INK2 },
-          title: { text: (G.isAlloc ? "LLM allocation" : (two ? "Label & distribution" : "")) + (mode === "delta" ? " · better →" : (M.better < 0 ? " · ↓ better" : M.better > 0 ? " · ↑ better" : "")), side: "right", font: { size: 12, color: INK2 } } },
-        customdata: RUNGS.map(r => cols.map(o => hoverFor(metric, m, r.k, o, cell(m.key, r.k, o.key), prof) +
-          (mode === "delta" ? "<br>change vs. R1 × Label: " + fmt(val(m, r.k, o), M.d) : ""))),
-        hovertemplate: "%{customdata}<extra></extra>", hoverongaps: false });
+          title: { text: (G.isAlloc ? "LLM allocation" : (two ? "Label, distribution, score" : "")) + (M.better < 0 ? " · ↓ better" : M.better > 0 ? " · ↑ better" : ""), side: "right", font: { size: 12, color: INK2 } } },
+        customdata: RUNGS.map(r => cols.map(o => hover(m, r.k, o))), hovertemplate: "%{customdata}<extra></extra>", hoverongaps: false });
       RUNGS.forEach((r, ri) => G.g.forEach((o, ci) => {
-        const v = z[ri][ci], c = stats(cell(m.key, r.k, o.key), prof);
+        const v = z[ri][ci];
         let t = v === null ? (o.key === "allocation" && r.k < 5 ? "" : "—") : fmt(v, M.d);
-        if (v !== null && mode === "delta" && v > 0) t = "+" + t;
-        if (v !== null && mode === "value" && c && c.n_expected && (c.output === "allocation" ? c.n_feasible : c.n_units) < c.n_expected && !M.ratingOnly) t += "*";
-        const zz = zc[ri][ci];
-        const pos = zz === null ? 0 : (zz - G.lo) / (G.hi - G.lo);
-        const dark = mode === "delta" ? Math.abs(pos - 0.5) > 0.32 : (M.better < 0 ? pos < 0.38 : pos > 0.62);
+        if (v !== null && star && star(m, r.k, o)) t += "*";
+        const pos = v === null ? 0 : (v - G.lo) / (G.hi - G.lo);
+        const dark = M.better < 0 ? pos < 0.38 : pos > 0.62;
         ann.push({ text: t, x: colName(o), y: yName(r.k), xref: xa, yref: ya, showarrow: false, font: { size: cellFont, color: dark ? "white" : INK } });
       }));
     });
   });
   layout.annotations = ann;
-  draw("plot-A", traces, layout);
-  const b = benchVal(metric, prof);
-  document.getElementById("hl-A").innerHTML = (mode === "value"
-    ? `Best cell per model (${profText(prof)}): ` + bestText(metric, prof)
-    : `Change from each model's Rung 1 × Label cell; blue = better, red = worse.`) +
-    (b !== null ? ` &nbsp;·&nbsp; <b>${BENCH_NAME}</b>: ${fmt(b, M.d)}${M.unit}` : "") +
-    ` <span class="small">&nbsp;Label &amp; distribution share one colour scale; LLM allocation has its own.${mode === "value" && !M.ratingOnly ? " * fewer instances than planned (see caveats)." : ""}</span>`;
+  draw(id, traces, layout);
+}
+// Lines: one panel per output, information level on x, one line per model. The allocation panel
+// (pi5-pi6 only) gets its own y scale.
+function linePlot(id, { outs, val, hover, yTitle, M }) {
+  const shown = MODELS.filter(m => !m.placeholder);
+  const rangeFor = isAlloc => {
+    const vals = [];
+    shown.forEach(m => outs.filter(o => (o.key === "allocation") === isAlloc).forEach(o => RUNGS.forEach(r => { const v = val(m, r.k, o); if (v !== null) vals.push(v); })));
+    if (!vals.length) return [0, 1];
+    let lo = Math.min(...vals), hi = Math.max(...vals); const p = (hi - lo) * 0.1 || 0.1;
+    if (M.zero || lo < 0.05) lo = Math.min(0, lo);
+    return [lo - p * 0.5, hi + p];
+  };
+  const yr = { rating: rangeFor(false), alloc: rangeFor(true) };
+  const weight = o => o.key === "allocation" ? 0.55 : 1, totalW = outs.reduce((a, o) => a + weight(o), 0);
+  const gap = 0.04, unit = (1 - gap * (outs.length - 1)) / totalW;
+  const traces = [], ann = [];
+  const layout = { ...BASE_LAYOUT(), margin: { l: 72, r: 20, t: 74, b: 56 }, legend: { orientation: "h", x: 0, y: 1.2, font: { size: 15 } } };
+  let x0 = 0;
+  outs.forEach((o, i) => {
+    const sfx = i ? String(i + 1) : "", w = unit * weight(o), isAlloc = o.key === "allocation";
+    const ks = isAlloc ? RUNGS.filter(r => r.k >= 5) : RUNGS;
+    layout[`xaxis${sfx}`] = axis({ domain: [x0, x0 + w], anchor: `y${sfx}`, tickvals: ks.map(r => r.k), ticktext: ks.map(r => `&#960;<sub>${r.k}</sub>`),
+      range: isAlloc ? [4.6, 6.4] : [0.6, 6.4], showgrid: false, tickfont: { size: 16, color: INK } });
+    layout[`yaxis${sfx}`] = axis({ range: isAlloc ? yr.alloc : yr.rating, anchor: `x${sfx}`, title: { text: i === 0 ? yTitle : (isAlloc ? "own scale" : "") },
+      showticklabels: i === 0 || isAlloc, zeroline: true, zerolinewidth: 1.5 });
+    ann.push({ text: `<b>${o.name}</b> &#955;<sub>${OUT_INDEX[o.key]}</sub>`, xref: "paper", yref: "paper", x: x0 + w / 2, y: 1.02, showarrow: false,
+      font: { size: 18, color: o.color }, xanchor: "center", yanchor: "bottom" });
+    shown.forEach(m => {
+      traces.push({ type: "scatter", mode: "lines+markers", xaxis: `x${sfx}`, yaxis: `y${sfx}`, name: mName(m), legendgroup: m.key, showlegend: i === 0,
+        x: ks.map(r => r.k), y: ks.map(r => val(m, r.k, o)),
+        line: { color: m.color, width: 2.5 }, marker: { color: m.color, size: 9, line: { color: SURF, width: 1.5 } },
+        customdata: ks.map(r => hover(m, r.k, o)), hovertemplate: "%{customdata}<extra></extra>" });
+    });
+    x0 += w + gap;
+  });
+  layout.annotations = ann;
+  draw(id, traces, layout);
+}
+const VIEW_OPTIONS = [["grid", "Grid"], ["lines", "Line plot"]];
+
+// ------------------------------------------------------------------ accuracy view: QWK by information level
+const HAS_CONF = D.cells.some(c => c.by_conf);
+const CONF_LEVELS = (L.conf_order || []).filter(c => c !== "Missing");
+state.Q.view = "lines";
+buildControls("Q", [
+  { label: "View", k: "view", options: VIEW_OPTIONS },
+  ...(HAS_CONF ? [{ label: "Confidence", k: "conf", options: [["all", "All"], ...CONF_LEVELS.map(c => [c, c])] }] : []),
+  { label: "Initial state", k: "prof", options: PROFILE_OPTIONS },
+]);
+document.getElementById("lede-Q").innerHTML =
+  `Quadratic weighted kappa between ${SYM("<i>&#375;<sub>i</sub></i>")} and the clinicians' class (distribution: most likely class; score: nearest class score). ` +
+  `1 = perfect, 0 = chance. At ${PI(5)}–${PI(6)} the ratings depend on the initial state; "All" pools the three.`;
+RENDER.Q = function () {
+  const { conf, prof, view } = state.Q, outs = OUTPUTS.filter(o => o.key !== "allocation");
+  const shown = MODELS.filter(m => !m.placeholder);
+  const src = c => { const s = stats(c, prof); if (!s) return null; return conf === "all" ? s : (s.by_conf || {})[conf] || null; };
+  const val = (m, r, o) => { const s = src(cell(m.key, r, o.key)); return s && s.qwk !== null && s.qwk !== undefined ? s.qwk : null; };
+  const hover = (m, r, o) => { const s = src(cell(m.key, r, o.key)), v = val(m, r, o);
+    return `<b>${m.name}</b><br>&#960;<sub>${r}</sub> × ${o.name}${conf !== "all" ? `<br>${conf} confidence` : ""}<br>QWK: <b>${fmt(v, 3)}</b><br>${s ? s.n_pairs || 0 : 0} ${r >= 5 && prof === "all" ? "ratings (3 states pooled)" : "patients"}`; };
+  if (view === "grid") gridPlot("plot-Q", { cols: outs, val, M: METRICS.qwk, hover });
+  else linePlot("plot-Q", { outs, val, hover, yTitle: "QWK vs. clinicians (higher is better)", M: METRICS.qwk });
+  const used = (L.used && L.used.confidence) || {};
+  const best = shown.map(m => {
+    let b = null;
+    outs.forEach(o => RUNGS.forEach(r => { const v = val(m, r.k, o); if (v !== null && (!b || v > b.v)) b = { v, r: r.k, o: OUT_INDEX[o.key] }; }));
+    return b ? `<b>${m.short}</b>: ${b.v.toFixed(2)} at (${PI(b.r)}, ${LAM(b.o)})` : "";
+  }).filter(Boolean).join(" &nbsp;·&nbsp; ");
+  const nNote = CONF_LEVELS.map(c => `${c} ${used[c] ?? "?"}`).join(" · ");
+  const small = conf !== "all" && (used[conf] || 0) < 30 ? ` <b>Only ${used[conf] || 0} patients: QWK is unstable at this level.</b>` : "";
+  document.getElementById("hl-Q").innerHTML = `<b>Best per model:</b> ${best || "—"} &nbsp;<span class="small">Patients by clinician confidence: ${nNote}.${small}` +
+    (HAS_CONF ? "" : " Confidence filter unavailable: rebuild deck_data.json with the current build_labelled_deck.py collect.") + "</span>";
+};
+
+// ------------------------------------------------------------------ performance view: regret by operating point
+state.A.view = "grid";
+buildControls("A", [
+  { label: "View", k: "view", options: VIEW_OPTIONS },
+  { label: "Initial caseload", k: "prof", options: PROFILE_OPTIONS },
+]);
+RENDER.A = function () {
+  const { prof, view } = state.A, M = METRICS.regret, cols = colsFor("regret");
+  const val = (m, r, o) => value("regret", cell(m.key, r, o.key), prof);
+  const hover = (m, r, o) => hoverFor("regret", m, r, o, cell(m.key, r, o.key), prof);
+  const star = (m, r, o) => { const c = stats(cell(m.key, r, o.key), prof); return !!(c && c.n_expected && (c.output === "allocation" ? c.n_feasible : c.n_units) < c.n_expected); };
+  if (view === "grid") gridPlot("plot-A", { cols, val, M, hover, star });
+  else linePlot("plot-A", { outs: cols, val, hover, yTitle: "decision regret R (lower is better)", M });
+  const b = benchVal("regret", prof);
+  document.getElementById("hl-A").innerHTML = `Best operating point per model (${profText(prof)}): ` + bestText("regret", prof) +
+    (b !== null ? ` &nbsp;·&nbsp; <b>${BENCH_NAME}</b>: ${fmt(b, M.d)}` : "") +
+    ` <span class="small">&nbsp;Mean regret over the instances. LLM allocation has its own scale.${view === "grid" ? " * fewer instances than planned: some solves hit the time limit, ratings failed, or allocations were infeasible." : ""}</span>`;
 };
 const profText = p => p === "all" ? "all initial caseloads" : PROFILE_NAMES[p].toLowerCase() + " initial caseloads";
 
 // ------------------------------------------------------------------ view B: small multiples per cell
 buildControls("B", [
-  { label: "Metric", k: "metric", options: metricOptions(["regret", "assign", "exact", "qwk", "mae"]) },
   { label: "Initial caseload", k: "prof", options: PROFILE_OPTIONS },
 ]);
 RENDER.B = function () {
@@ -1224,7 +1233,7 @@ RENDER.B = function () {
         hovertemplate: `<b>${m.name}</b> %{x:.3f}<extra></extra>` });
     });
     if (ri === 0) ann.push({ text: `<b>${o.name}</b>${isAlloc ? ' <span style="font-size:13px">(own scale)</span>' : ""}`, xref: "paper", yref: "paper", x: x0 + w / 2, y: top + 0.005, yanchor: "bottom", showarrow: false, font: { size: 17, color: INK } });
-    if (ci === 0) ann.push({ text: `<b>Rung ${r.k}</b><br><span style="font-size:13px;color:${INK2}">${RUNGS[ri].name}</span>`, xref: "paper", yref: "paper", x: left - 0.01, xanchor: "right", y: y1 - h / 2, showarrow: false, align: "right", font: { size: 15, color: INK } });
+    if (ci === 0) ann.push({ text: `<b>π<sub>${r.k}</sub></b><br><span style="font-size:13px;color:${INK2}">${RUNGS[ri].name}</span>`, xref: "paper", yref: "paper", x: left - 0.01, xanchor: "right", y: y1 - h / 2, showarrow: false, align: "right", font: { size: 15, color: INK } });
   }));
   MODELS.forEach(m => traces.push({ type: "scatter", mode: "markers", x: [null], y: [null], name: mName(m), marker: { color: m.color, size: 11, symbol: "square" }, hoverinfo: "skip" }));
   traces.push(...benchLegend(bench !== null));
@@ -1236,7 +1245,6 @@ RENDER.B = function () {
 
 // ------------------------------------------------------------------ view C: rung trajectories
 buildControls("C", [
-  { label: "Metric", k: "metric", options: metricOptions(["regret", "assign", "exact", "qwk", "mae"]) },
   { label: "Compare", k: "group", options: [["output", "Models"], ["model", "Outputs"]] },
   { label: "Initial caseload", k: "prof", options: PROFILE_OPTIONS },
 ]);
@@ -1272,7 +1280,7 @@ RENDER.C = function () {
   const layout = { ...BASE_LAYOUT(), margin: { l: 80, r: 20, t: 70, b: 60 }, legend: { orientation: "h", x: 0, y: 1.14 } };
   panels.forEach((p, i) => {
     const sfx = i ? i + 1 : "";
-    layout[`xaxis${sfx}`] = axis({ domain: p.x, anchor: `y${sfx}`, tickvals: [1, 2, 3, 4, 5, 6], range: [0.6, 6.4], title: { text: p.bottom ? "rung" : "" }, fixedrange: true, showgrid: false, showticklabels: !p.noTicks });
+    layout[`xaxis${sfx}`] = axis({ domain: p.x, anchor: `y${sfx}`, tickvals: [1, 2, 3, 4, 5, 6], ticktext: [1, 2, 3, 4, 5, 6].map(k => `π<sub>${k}</sub>`), range: [0.6, 6.4], title: { text: p.bottom ? "information level" : "" }, fixedrange: true, showgrid: false, showticklabels: !p.noTicks });
     layout[`yaxis${sfx}`] = axis({ domain: p.y, anchor: `x${sfx}`, range: p.range, fixedrange: true, nticks: p.small ? 4 : 7,
       title: { text: p.yTitle ? M.label + betterText(M) : "" } });
     ann.push({ text: p.small ? p.title : `<b>${p.title}</b>`, xref: "paper", yref: "paper", x: (p.x[0] + p.x[1]) / 2, y: p.y[1] + 0.01, yanchor: "bottom", showarrow: false,
@@ -1350,12 +1358,12 @@ RENDER.D = function () {
 buildControls("E", [{ label: "Initial caseload", k: "prof", options: PROFILE_OPTIONS }]);
 RENDER.E = function () {
   const { prof } = state.E, rungs = [5, 6];
-  const t1 = MODELS.map(m => ({ type: "bar", name: mName(m), x: rungs.map(r => `Rung ${r}`),
+  const t1 = MODELS.map(m => ({ type: "bar", name: mName(m), x: rungs.map(r => `π<sub>${r}</sub>`),
     y: rungs.map(r => (stats(cell(m.key, r, "allocation"), prof) || {}).n_feasible ?? 0),
     marker: { color: m.color, line: { color: SURF, width: 2 } },
     text: rungs.map(r => { const c = stats(cell(m.key, r, "allocation"), prof) || {}; return m.placeholder ? "pending" : `${c.n_feasible ?? 0}/${c.n_expected ?? "?"}`; }),
     textposition: "outside", textfont: { size: 14, color: INK2 },
-    hovertemplate: rungs.map(r => { const c = stats(cell(m.key, r, "allocation"), prof) || {}; return `<b>${m.name}</b> · Rung ${r}<br>${c.n_feasible ?? 0} feasible of ${c.n_expected ?? "?"} instances<br>${c.n_parsed ?? 0} parsed as valid JSON<extra></extra>`; }) }));
+    hovertemplate: rungs.map(r => { const c = stats(cell(m.key, r, "allocation"), prof) || {}; return `<b>${m.name}</b> · π<sub>${r}</sub><br>${c.n_feasible ?? 0} feasible of ${c.n_expected ?? "?"} instances<br>${c.n_parsed ?? 0} parsed as valid JSON<extra></extra>`; }) }));
   const nExp = prof === "all" ? nChunks * 3 : nChunks;
   draw("plot-E1", t1, { ...BASE_LAYOUT(), title: { text: "Feasible LLM allocations", x: 0, font: { size: 20 } }, barmode: "group",
     yaxis: axis({ title: { text: "instances" }, range: [0, nExp * 1.15] }), xaxis: axis({ showgrid: false }), legend: { orientation: "h", x: 0, y: -0.1 }, margin: { l: 60, r: 10, t: 60, b: 70 } });
@@ -1367,7 +1375,7 @@ RENDER.E = function () {
       name: o.name, legendgroup: o.key, showlegend: ri === 0, hoverinfo: "x" });
   }));
   traces.push(...benchLegend(b !== null));
-  const yax = r => axis({ showgrid: false, autorange: "reversed", zeroline: false, title: { text: `Rung ${r}` }, tickvals: ready.map((_, i) => i), ticktext: ready.map(m => m.name), tickfont: { size: 15, color: INK } });
+  const yax = r => axis({ showgrid: false, autorange: "reversed", zeroline: false, title: { text: `π<sub>${r}</sub>` }, tickvals: ready.map((_, i) => i), ticktext: ready.map(m => m.name), tickfont: { size: 15, color: INK } });
   draw("plot-E2", traces, { ...BASE_LAYOUT(), title: { text: "Decision regret: LLM allocation vs. OR on each output", x: 0, font: { size: 20 } },
     grid: { rows: 2, columns: 1, pattern: "independent", roworder: "top to bottom" },
     xaxis: axis({ title: { text: "" }, rangemode: "tozero" }), xaxis2: axis({ title: { text: "regret (lower is better)" }, rangemode: "tozero", matches: "x" }),
@@ -1400,6 +1408,21 @@ RENDER.cov = function () {
       yaxis: axis({ autorange: "reversed", showgrid: false, tickmode: "array", tickvals: rows, ticktext: rows, tickfont: { size: rows.length > 24 ? 11 : 13, color: INK } }), xaxis: axis({ side: "top", showgrid: false }), margin: { l: 190, r: 10, t: 70, b: 10 } });
 };
 if (!UB && document.getElementById("bench-box")) document.getElementById("bench-box").style.display = "none";
+// ------------------------------------------------------------------ slide notes (counts derived from the data)
+(function notes() {
+  const N = nChunks * nStates, nOut = OUTPUTS.filter(o => o.key !== "allocation").length, nAllocLv = RUNGS.filter(r => r.k >= 5).length;
+  const set = (id, html) => { const el = document.getElementById(id); if (el) el.innerHTML = html; };
+  set("lede-A", `Mean decision regret ${SYM("<i>R</i>")} over the ${N} instances of each operating point (${nChunks} mixtures × ${nStates} initial states). 0 = as good as the decision under the clinicians' assessments; lower is better.`);
+  set("lede-B", `Each box is the spread of regret over the ${N} instances (${nChunks} mixtures ${SYM("<i>I</i> &#8712; &#8499;")} × ${nStates} initial states ${SYM("<i>&#920;<sub>J</sub></i> &#8712; &#119982;")}): a narrow box is robust, a wide one fragile. Line = median, dashed tick = mean; models run top to bottom in legend order. LLM allocation has its own axis.`);
+  set("lede-C", `Regret at each information level ${PI(1)}–${PI(6)}, as boxes over the ${N} instances. <b>Models</b> compares models within each output; <b>Outputs</b> compares outputs within each model.`);
+  set("note-E", `<b>Why ${N}?</b> At each of ${PI(5)} and ${PI(6)}, every model makes one allocation per instance: ${nChunks} patient mixtures × ${nStates} initial states = <b>${N} allocations</b>. ` +
+    `The bars count the feasible ones (every patient assigned exactly once, within each clinician's capacity); regret is computed on those only.`);
+  const nPatients = L.used.n, nRatingCfg = RUNGS.filter(r => r.k <= 4).length * nOut + RUNGS.filter(r => r.k >= 5).length * nOut * nStates;
+  set("note-F", `<b>Why 432 OR pools per model?</b> ${RUNGS.length} information levels × ${nOut} rating outputs × ${nStates} initial states × ${nChunks} mixtures = <b>${RUNGS.length * nOut * nStates * nChunks}</b> pools, each solved once with ${NSEEDS} optimal solutions drawn. ` +
+    `Behind them: ${nPatients} patients × ${nRatingCfg} rating configurations = <b>${(nPatients * nRatingCfg).toLocaleString("en-US")} ratings</b> ` +
+    `(${PI(1)}–${PI(4)}: ${nOut} outputs; ${PI(5)}–${PI(6)}: ${nOut} outputs × ${nStates} states, since the ratings see the clinicians), and ${nAllocLv} levels × ${nStates} states × ${nChunks} mixtures = <b>${nAllocLv * nStates * nChunks} LLM allocations</b>.`);
+})();
+
 (function caveats() {
   const dist = D.cells.filter(c => c.output === "distribution");
   const failed = dist.reduce((a, c) => a + ((c.statuses || {}).solve_failed || 0), 0), total = dist.reduce((a, c) => a + (c.n_expected || 0), 0);
@@ -1414,7 +1437,7 @@ if (!UB && document.getElementById("bench-box")) document.getElementById("bench-
     ...PLACEHOLDERS.map(m => `<b>${m.name}:</b> ratings and allocations are complete; OR solves are still running, so its panels are placeholders.`),
     `<b>Not yet included:</b> ${(D.pending_models || []).length ? D.pending_models.join(", ") + " (inference running); " : ""}tie-break among optimal allocations.`,
   ];
-  document.getElementById("caveats").innerHTML = items.map(t => `<li>${t}</li>`).join("");
+  if (document.getElementById("caveats")) document.getElementById("caveats").innerHTML = items.map(t => `<li>${t}</li>`).join("");
   document.getElementById("next-steps").innerHTML = [
     ...((D.pending_models || []).length ? [`Add ${D.pending_models.join(", ")} when inference completes`] : []),
     "Re-solve timed-out distribution pools with a longer limit",
