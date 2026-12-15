@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prompt Ablation</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/reset.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/reveal.min.css">
+<style>
+:root {
+  --bg: #fcfdff; --ink: #24334a; --ink-2: #546b86; --muted: #898781; --accent: #1b4681; --accent-soft: #ebf2fa;
+  --line: #d8e5f5; --teal: #337667; --teal-soft: #edf5f2; --warn: #9a6114; --warn-soft: #fff6e8;
+  --ok: #dff1e7; --off1: #fdf0d6; --off2: #f6d5d0; --off2-ink: #8c2a1f;
+}
+html, body { background: var(--bg); }
+.reveal { font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif; color: var(--ink); font-size: 24px; }
+.reveal .slides { text-align: left; }
+.reveal .slides section { height: 100%; }
+.reveal h1, .reveal h2, .reveal h3 { font-family: inherit; color: var(--accent); font-weight: 700; text-transform: none; letter-spacing: 0; }
+.reveal h1 { font-size: 58px; line-height: 1.12; margin: 0 0 20px; }
+.reveal h2 { font-size: 38px; margin: 0 0 18px; padding-bottom: 10px; border-bottom: 3px solid var(--line); }
+.reveal h2 .kicker { display: block; font-size: 17px; font-weight: 600; color: var(--teal); letter-spacing: .06em; text-transform: uppercase; margin-bottom: 6px; }
+.reveal h3 { font-size: 22px; margin: 0 0 8px; color: var(--ink); }
+.reveal i.v, .mth { font-family: "Cambria Math", Cambria, "Times New Roman", serif; }
+.reveal i { font-style: italic; }
+.reveal sub { vertical-align: sub; font-size: .65em; }
+.reveal strong { color: var(--accent); }
+.small { font-size: 17px; color: var(--ink-2); }
+.cols { display: grid; gap: 26px; }
+.c2 { grid-template-columns: 1fr 1fr; }
+.card { border: 1px solid var(--line); border-radius: 12px; background: white; padding: 14px 18px; }
+.statement { background: var(--accent-soft); border-left: 5px solid var(--accent); border-radius: 0 10px 10px 0; padding: 12px 18px; font-size: 20px; }
+table.t { border-collapse: collapse; width: 100%; font-size: 18px; }
+table.t th { text-align: center; font-size: 14px; color: var(--ink-2); text-transform: uppercase; letter-spacing: .04em; padding: 6px 6px; border-bottom: 2px solid var(--line); }
+table.t td { text-align: center; padding: 5px 6px; border-bottom: 1px solid #eef2f7; }
+table.t td.l, table.t th.l { text-align: left; }
+td.e0 { background: var(--ok); } td.e1 { background: var(--off1); } td.e2 { background: var(--off2); color: var(--off2-ink); font-weight: 700; }
+td.na { color: var(--muted); }
+tr.refopt td { background: #eef5fc; }
+td.pick { color: var(--accent); font-weight: 700; }
+.legend { display: flex; gap: 16px; font-size: 15px; color: var(--ink-2); margin-top: 8px; }
+.legend span::before { content: ""; display: inline-block; width: 14px; height: 14px; border-radius: 3px; margin-right: 6px; vertical-align: -2px; background: var(--c); }
+.ctl { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 0 0 10px; }
+.ctl .lbl { font-size: 14px; color: var(--ink-2); font-weight: 600; text-transform: uppercase; letter-spacing: .05em; margin: 0 2px 0 10px; }
+.ctl .lbl:first-child { margin-left: 0; }
+.ctl button { font: 600 15px "Segoe UI", sans-serif; border: 1px solid #bacde5; border-radius: 8px; padding: 4px 10px; background: white; color: var(--accent); cursor: pointer; }
+.ctl button[aria-pressed="true"] { background: var(--accent); color: white; border-color: var(--accent); }
+pre.prompt { white-space: pre-wrap; font: 14px/1.4 Consolas, monospace; background: #f5f7fb; border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; height: 520px; overflow: auto; margin: 0; }
+.vlist div { margin-bottom: 10px; font-size: 19px; }
+.vlist b { color: var(--accent); }
+.reveal .slide-number { background: transparent; color: var(--ink-2); font-size: 14px; }
+</style>
+</head>
+<body>
+<div class="reveal"><div class="slides">
+
+<section style="padding-top:220px">
+  <p style="color:var(--teal);font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:19px">Ablation study</p>
+  <h1>How do small changes to the prompt affect assessments and decisions?</h1>
+  <p style="font-size:27px;color:var(--ink-2)" id="subtitle"></p>
+</section>
+
+<section>
+  <h2><span class="kicker">Setup</span>Four patients, two clinicians, five prompt versions</h2>
+  <div class="cols c2">
+    <div class="card"><h3>Patients (new clients)</h3><table class="t" id="tbl-patients"></table>
+      <p class="small" id="patients-note"></p></div>
+    <div class="card"><h3>Clinicians: two initial states</h3><table class="t" id="tbl-states"></table>
+      <p class="small" id="states-note"></p></div>
+  </div>
+  <div class="statement" style="margin-top:16px" id="design"></div>
+</section>
+
+<section>
+  <h2><span class="kicker">Prompt versions</span>One part of the system prompt removed at a time</h2>
+  <div class="cols" style="grid-template-columns:0.85fr 1.15fr">
+    <div class="vlist" id="versions"></div>
+    <div><div class="ctl" id="ctl-prompt"></div><pre class="prompt" id="prompt-text"></pre></div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="kicker">Extraction</span>Which class does each version assign?</h2>
+  <div class="cols c2" id="extraction"></div>
+  <div class="legend"><span style="--c:var(--ok)">matches the clinicians</span><span style="--c:var(--off1)">off by 1 class</span><span style="--c:var(--off2)">off by 2 or more</span></div>
+  <p class="small">Hover a cell for the model's reasoning. Σ|error| = total distance from the clinicians' classes over the four patients.</p>
+</section>
+
+<section>
+  <h2><span class="kicker">Decisions</span>All 16 assignments, and the ones each version picks</h2>
+  <div class="ctl" id="ctl-dec"></div>
+  <table class="t" id="tbl-dec"></table>
+  <p class="small" id="dec-note"></p>
+</section>
+
+<section>
+  <h2><span class="kicker">Summary</span>Assessment error and decision regret per version</h2>
+  <table class="t" id="tbl-sum"></table>
+  <p class="small" id="sum-note"></p>
+</section>
+
+</div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/reveal.min.js"></script>
+<script>window.ABL = /*__ABL_DATA__*/null;</script>
+<script>
+(function () {
+"use strict";
+const D = window.ABL;
+if (!D) { document.body.insertAdjacentHTML("afterbegin", "<p style='padding:20px'>No data: run python -m dr.ablation report</p>"); return; }
+const S = D.spec, P = S.clients, V = S.versions;
+const NAMES = { "qwen35-4b": "Qwen3.5 4B", "qwen35-27b": "Qwen3.5 27B" };
+const mName = m => NAMES[m] || m;
+const STATE_NAMES = { unbalanced: "Unbalanced", highly_unbalanced: "Highly unbalanced" };
+const PI = k => `<i class="v">&#960;</i><sub>${k}</sub>`;
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const f2 = x => (x === null || x === undefined) ? "—" : Number(x).toFixed(2);
+const set = (k, model, rung) => D.label_sets.find(e => e.version === k && e.model === model && e.rung === rung);
+const nStates = Object.keys(S.states).length, nAssign = D.reference[Object.keys(S.states)[0]].F.length;
+
+// title + setup
+document.getElementById("subtitle").innerHTML =
+  `${S.models.map(mName).join(" and ")} · label output <i class="v">&#955;</i><sub>1</sub> · information levels ${S.rungs.map(PI).join(" and ")} · temperature 0`;
+document.getElementById("tbl-patients").innerHTML = "<tr><th class='l'>Patient</th><th>Clinicians' class</th><th>Score s(y)</th><th>Confidence</th></tr>" +
+  P.map(c => `<tr><td class="l">${c.alias}</td><td>${c.class}</td><td>${S.scores[c.class].toFixed(1)}</td><td>${c.confidence}</td></tr>`).join("");
+document.getElementById("patients-note").textContent =
+  `Drawn at random (seed ${S.seed}) among ${S.confidence}-confidence clients with an ICF profile from every model, one per class 1–4. The order shown is the order in the cohort prompt.`;
+const st = Object.entries(S.states);
+document.getElementById("tbl-states").innerHTML = "<tr><th class='l'>State</th>" + st[0][1].map(c => `<th>Clinician ${c.id}: c<sub>j</sub></th>`).join("") + "<th>Gap</th></tr>" +
+  st.map(([s, cl]) => `<tr><td class="l">${STATE_NAMES[s] || s}</td>${cl.map(c => `<td>${c.initial_complexity.toFixed(1)}</td>`).join("")}<td>${(Math.max(...cl.map(c => c.initial_complexity)) - Math.min(...cl.map(c => c.initial_complexity))).toFixed(1)}</td></tr>`).join("");
+document.getElementById("states-note").textContent =
+  `Each clinician has ${st[0][1][0].initial_count} current patients. No capacity limit, so every split of the 4 patients is allowed: 2^4 = ${nAssign} assignments.`;
+document.getElementById("design").innerHTML =
+  `<b>Design:</b> ${S.models.length} models × ${V.length} prompt versions × ${S.rungs.length} information levels = <b>${S.models.length * V.length * S.rungs.length} class sets</b> for the 4 patients ` +
+  `(${S.models.length * V.length * S.rungs.length * P.length} ratings). At ${PI(3)} each patient is rated alone; at ${PI(4)} the four patients are the cohort. ` +
+  `Each class set is then fed to the decision rule (minimize the workload range) in both initial states, and compared with the decision under the clinicians' classes.`;
+
+// versions + prompt viewer
+document.getElementById("versions").innerHTML = V.map(v => `<div><b>${v.id} · ${esc(v.name)}</b><br><span class="small">${esc(v.change)}</span></div>`).join("");
+const pState = { v: "V0" };
+function drawPrompt() {
+  document.getElementById("ctl-prompt").innerHTML = '<span class="lbl">System prompt</span>' +
+    V.map(v => `<button data-v="${v.id}" aria-pressed="${pState.v === v.id}">${v.id}</button>`).join("");
+  document.getElementById("prompt-text").textContent = (D.prompts || {})[pState.v] || "(prompt not recorded)";
+}
+document.getElementById("ctl-prompt").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { pState.v = b.dataset.v; drawPrompt(); } });
+drawPrompt();
+
+// extraction
+document.getElementById("extraction").innerHTML = S.models.map(m => {
+  let h = `<div><h3>${mName(m)}</h3><table class="t"><tr><th class="l">Version</th><th>Level</th>` +
+    P.map(c => `<th>${c.alias}<br>(class ${c.class})</th>`).join("") + "<th>Σ|error|</th></tr>";
+  V.forEach(v => S.rungs.forEach(r => {
+    const e = set(v.id, m, r);
+    h += `<tr><td class="l">${v.id}</td><td>${PI(r)}</td>` + P.map(c => {
+      const y = e && e.pred[c.client_id];
+      if (y === undefined || y === null) return '<td class="na">—</td>';
+      const d = Math.abs(y - c.class), tip = [e.reasoning[c.client_id], e.fit_issue[c.client_id] ? "fit issue: " + e.fit_issue[c.client_id] : ""].filter(Boolean).join("\n\n");
+      return `<td class="e${Math.min(d, 2)}" title="${esc(tip || "no reasoning (V1)")}">${y}</td>`;
+    }).join("") + `<td><b>${e && e.abs_error !== null ? e.abs_error : "—"}</b></td></tr>`;
+  }));
+  return h + "</table></div>";
+}).join("");
+
+// decisions
+const dState = { state: Object.keys(S.states)[0], model: S.models[0], rung: S.rungs[0] };
+function drawDecisions() {
+  const grp = (label, k, opts) => `<span class="lbl">${label}</span>` + opts.map(([v, t]) => `<button data-k="${k}" data-v="${v}" aria-pressed="${String(dState[k]) === String(v)}">${t}</button>`).join("");
+  document.getElementById("ctl-dec").innerHTML = grp("Initial state", "state", Object.keys(S.states).map(s => [s, STATE_NAMES[s] || s])) +
+    grp("Model", "model", S.models.map(m => [m, mName(m)])) + grp("Level", "rung", S.rungs.map(r => [r, "&#960;" + "<sub>" + r + "</sub>"]));
+  const ref = D.reference[dState.state], fStar = Math.min(...ref.F), ids = Object.keys(ref.loads[0]);
+  const sets = V.map(v => set(v.id, dState.model, Number(dState.rung)));
+  let h = "<tr><th class='l'>Assignment</th>" + P.map(c => `<th>${c.alias}<br>(class ${c.class})</th>`).join("") +
+    ids.map(j => `<th>W<sub>${j}</sub></th>`).join("") + "<th>F (clinicians)</th><th>Regret</th>" + V.map(v => `<th>${v.id}</th>`).join("") + "</tr>";
+  const order = ref.F.map((f, i) => i).sort((a, b) => ref.F[a] - ref.F[b] || a - b);
+  order.forEach(i => {
+    const opt = ref.F[i] <= fStar + 1e-9;
+    h += `<tr class="${opt ? "refopt" : ""}"><td class="l">${i + 1}${opt ? " ★" : ""}</td>` + ref.assignments[i].map(j => `<td>${j}</td>`).join("") +
+      ids.map(j => `<td>${ref.loads[i][j].toFixed(1)}</td>`).join("") + `<td>${ref.F[i].toFixed(2)}</td><td>${(ref.F[i] - fStar).toFixed(2)}</td>` +
+      sets.map(e => { const d = e && e.decisions && e.decisions[dState.state]; return !d ? '<td class="na">—</td>' : d.chosen.includes(i) ? '<td class="pick">✓</td>' : "<td></td>"; }).join("") + "</tr>";
+  });
+  h += `<tr><td class="l" colspan="${1 + P.length + ids.length + 2}" style="text-align:right"><b>Mean regret of the version's picks</b></td>` +
+    sets.map(e => { const d = e && e.decisions && e.decisions[dState.state]; return `<td><b>${d ? f2(d.regret_mean) : "—"}</b></td>`; }).join("") + "</tr>";
+  document.getElementById("tbl-dec").innerHTML = h;
+  document.getElementById("dec-note").innerHTML = `★ = optimal under the clinicians' classes (F* = ${fStar.toFixed(2)}). ✓ = optimal under that version's classes; when a version has several optimal assignments, all are marked and its regret is their mean. ` +
+    `W<sub>j</sub> and F are computed with the clinicians' classes.`;
+}
+document.getElementById("ctl-dec").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { dState[b.dataset.k] = b.dataset.k === "rung" ? Number(b.dataset.v) : b.dataset.v; drawDecisions(); } });
+drawDecisions();
+
+// summary
+const states = Object.keys(S.states);
+let h = "<tr><th class='l'>Model</th><th>Level</th>" + V.map(v => `<th>${v.id}<br>${esc(v.name)}</th>`).join("") + "</tr>";
+S.models.forEach(m => S.rungs.forEach(r => {
+  h += `<tr><td class="l">${mName(m)}</td><td>${PI(r)}</td>` + V.map(v => {
+    const e = set(v.id, m, r);
+    if (!e || e.abs_error === null) return '<td class="na">—</td>';
+    const reg = states.map(s => f2(e.decisions[s].regret_mean)).join(" / ");
+    return `<td>Σ|err| <b>${e.abs_error}</b><br><span class="small">regret ${reg}</span></td>`;
+  }).join("") + "</tr>";
+}));
+document.getElementById("tbl-sum").innerHTML = h;
+document.getElementById("sum-note").innerHTML = `Regret shown as ${states.map(s => STATE_NAMES[s] || s).join(" / ")} initial state; 0 = as good as the decision under the clinicians' classes.` +
+  ((D.problems || []).length ? ` <b>Missing ratings:</b> ${D.problems.map(esc).join("; ")}.` : "");
+
+Reveal.initialize({ width: 1600, height: 900, margin: 0.04, hash: true, slideNumber: "c/t", transition: "fade", center: false, controls: true, progress: true });
+})();
+</script>
+</body>
+</html>
