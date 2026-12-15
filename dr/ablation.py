@@ -228,10 +228,11 @@ def run(args):
         revision = model_revision(entry)
         engine = make_engine(entry, revision)
         (out / args.model).mkdir(parents=True, exist_ok=True)
-        (out / args.model / "engine_info.json").write_text(json.dumps(engine.info(), indent=2), encoding="utf-8")
+        (out / args.model / "engine_info.json").write_text(json.dumps(engine.info(), indent=2, default=str), encoding="utf-8")
     store = JsonlStore(out / args.model / "results.jsonl")
     summary = run_requests(engine, requests, store, revision, batch_size=args.batch_size)
-    print(json.dumps({"step": "ablation", "model": args.model, **summary}))
+    # Own line (vLLM's progress bar leaves the cursor mid-line), so the log shows it.
+    print("\n" + json.dumps({"step": "ablation", "model": args.model, **summary}), flush=True)
     if hasattr(engine, "close"):
         engine.close()
     return 0 if summary["failed"] == 0 else 1
