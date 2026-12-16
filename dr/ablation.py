@@ -1,6 +1,6 @@
 """Prompt ablation at the patient level: label output (lambda_1), information levels pi_3 and pi_4.
 
-Four clinician-labelled clients (one per class 1-4, same clinician confidence) are rated by each
+Four clinician-labelled clients (one per class 1-4, highest clinician confidence available) are rated by each
 model under five versions of the system prompt; every one of the 2^4 = 16 assignments of the four
 clients to two clinicians is then evaluated under the clinicians' classes and under each version's
 classes, for two initial states (unbalanced, highly unbalanced). No capacity limit applies.
@@ -124,20 +124,24 @@ def select(args):
     for model in args.models:
         ok = set(icf_profiles(ws, model))
         with_icf = ok if with_icf is None else with_icf & ok
-    pools = {k: [] for k in (1, 2, 3, 4)}
+    prefer = [c.title() for c in args.confidence]  # preference order, e.g. High then Mid then Low
+    pools = {(k, c): set() for k in (1, 2, 3, 4) for c in prefer}
     for row in frame.to_dict("records"):
         if blank(row[id_col]) or blank(row[class_col]):
             continue
-        cid, k = normalize_id(row[id_col]), as_class(row[class_col])
-        if k in pools and _confidence(row[conf_col]) == args.confidence and cid in with_icf:
-            pools[k].append(cid)
+        cid, k, conf = normalize_id(row[id_col]), as_class(row[class_col]), _confidence(row[conf_col])
+        if (k, conf) in pools and cid in with_icf:
+            pools[(k, conf)].add(cid)
+    for k in (1, 2, 3, 4):
+        print(f"class {k} candidates: " + ", ".join(f"{c} {len(pools[(k, c)])}" for c in prefer))
     rng = random.Random(args.seed)
     clients = []
     for k in (1, 2, 3, 4):
-        if not pools[k]:
-            raise SystemExit(f"no {args.confidence}-confidence class-{k} client with an ICF profile from {args.models}")
-        clients.append({"client_id": rng.choice(sorted(set(pools[k]))), "class": k,
-                        "confidence": args.confidence, "pool_size": len(set(pools[k]))})
+        conf = next((c for c in prefer if pools[(k, c)]), None)
+        if conf is None:
+            raise SystemExit(f"no class-{k} client with confidence in {prefer} and an ICF profile from {args.models}")
+        pool = sorted(pools[(k, conf)])
+        clients.append({"client_id": rng.choice(pool), "class": k, "confidence": conf, "pool_size": len(pool)})
     rng.shuffle(clients)  # cohort order must not reveal the classes
     for i, c in enumerate(clients, start=1):
         c["alias"] = f"Patient {i}"
@@ -157,13 +161,13 @@ def select(args):
     cfg = classes_config()
     out = Path(args.out_dir)
     out.mkdir(parents=True, exist_ok=True)
-    spec = {"seed": args.seed, "confidence": args.confidence, "models": list(args.models),
+    spec = {"seed": args.seed, "confidence": prefer, "models": list(args.models),
             "rungs": list(RUNGS), "versions": [{"id": v, "name": n, "change": c} for v, n, c in VERSIONS],
             "clients": clients, "states": states,
             "scores": {str(k): float(cfg["scores"][k]) for k in cfg["ids"]}}
     (out / "spec.json").write_text(json.dumps(spec, indent=2), encoding="utf-8")
     for c in clients:
-        print(f"{c['alias']}: class {c['class']} ({c['pool_size']} candidates) -> {c['client_id']}")
+        print(f"{c['alias']}: class {c['class']}, {c['confidence']} ({c['pool_size']} candidates) -> {c['client_id']}")
     for s, cl in states.items():
         print(s, [(c["id"], c["initial_complexity"]) for c in cl])
     print(f"wrote {out / 'spec.json'}")
@@ -328,7 +332,8 @@ def main(argv=None):
     s.add_argument("--id-column", default="Client AlayaCare Client ID")
     s.add_argument("--class-column", default="Class")
     s.add_argument("--confidence-column", default="Confidence")
-    s.add_argument("--confidence", default="Mid")
+    s.add_argument("--confidence", nargs="+", default=["High", "Mid", "Low"],
+                   help="preference order; each class takes the first level that has a client")
     s.add_argument("--outputs-dir", required=True, help="main study outputs (ICF profiles)")
     s.add_argument("--models", nargs="+", default=list(DEFAULT_MODELS))
     s.add_argument("--seed", type=int, default=42)

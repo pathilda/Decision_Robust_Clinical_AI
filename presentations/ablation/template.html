@@ -123,7 +123,7 @@ document.getElementById("subtitle").innerHTML =
 document.getElementById("tbl-patients").innerHTML = "<tr><th class='l'>Patient</th><th>Clinicians' class</th><th>Score s(y)</th><th>Confidence</th></tr>" +
   P.map(c => `<tr><td class="l">${c.alias}</td><td>${c.class}</td><td>${S.scores[c.class].toFixed(1)}</td><td>${c.confidence}</td></tr>`).join("");
 document.getElementById("patients-note").textContent =
-  `Drawn at random (seed ${S.seed}) among ${S.confidence}-confidence clients with an ICF profile from every model, one per class 1–4. The order shown is the order in the cohort prompt.`;
+  `Drawn at random (seed ${S.seed}) one per class 1–4 among clients with an ICF profile from every model, taking the highest clinician confidence available for each class (order: ${[].concat(S.confidence).join(' → ')}). The order shown is the order in the cohort prompt.`;
 const st = Object.entries(S.states);
 document.getElementById("tbl-states").innerHTML = "<tr><th class='l'>State</th>" + st[0][1].map(c => `<th>Clinician ${c.id}: c<sub>j</sub></th>`).join("") + "<th>Gap</th></tr>" +
   st.map(([s, cl]) => `<tr><td class="l">${STATE_NAMES[s] || s}</td>${cl.map(c => `<td>${c.initial_complexity.toFixed(1)}</td>`).join("")}<td>${(Math.max(...cl.map(c => c.initial_complexity)) - Math.min(...cl.map(c => c.initial_complexity))).toFixed(1)}</td></tr>`).join("");
