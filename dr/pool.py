@@ -58,6 +58,9 @@ def main(argv=None):
     p.add_argument("--seed", type=int, default=42)
     p.add_argument("--prefix", default="R", help="Chunk ID prefix (R -> R001, R002, ...)")
     p.add_argument("--force", action="store_true", help="Overwrite an existing chunks.xlsx")
+    p.add_argument("--min-icf-share", type=float, default=0.0,
+                   help="Stop (exit 1) if any model has a successful ICF for fewer than this share "
+                        "of the labelled clients, e.g. 0.9 (guards against an unfinished ICF run)")
     args = p.parse_args(argv)
     ws = Workspace(args.data_dir, args.outputs_dir)
     if ws.chunks_file.exists() and not args.force:
@@ -89,6 +92,11 @@ def main(argv=None):
     for model, n in per_model.items():
         print(f"  ICF ok {model:<20} {n}")
     print(f"Pool (ICF ok for all {len(args.models)} models): {len(pool)}")
+    short = {m: n for m, n in per_model.items() if n < args.min_icf_share * len(labelled)}
+    if short:
+        print(f"error: ICF below {args.min_icf_share:.0%} of {len(labelled)} labelled clients for "
+              f"{short}; finish the ICF run first (nothing written)", file=sys.stderr)
+        return 1
     if pool.empty:
         p.error("the pool is empty; check --outputs-dir and that the client IDs match")
 

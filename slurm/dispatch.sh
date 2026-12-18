@@ -16,6 +16,10 @@
 #   DR_TIME        time limit per task [see time_for below]
 #   DR_DRY=1       print the sbatch commands without submitting
 #   DR_TEST=1      ask SLURM whether it would accept the job (sbatch --test-only), submit nothing
+#   DR_AFTER       job ID to wait for (e.g. the ICF job): the arrays start after it ends
+#                  (afterany); the first task then builds the pool. Needs DR_LABELS.
+#   DR_LABELS      labels workbook, for building the pool inside the jobs
+#   DR_MIN_ICF, DR_POOL_ARGS  passed to dr.pool (see slurm/study.sbatch)
 # Resubmitting the same dispatch resumes: finished records are skipped.
 
 set -euo pipefail
@@ -24,6 +28,9 @@ DR_STUDY="${DR_STUDY:-${SCRATCH:-/scratch/$USER}/dr_study360}"
 DR_MODELS_DIR="${DR_MODELS_DIR:-${SCRATCH:-/scratch/$USER}/Models180}"
 DR_MODELS="${DR_MODELS:-qwen35-0.8b qwen35-2b qwen35-4b qwen35-27b gemma3-4b medgemma-4b medgemma-1.5-4b medgemma-27b llama31-8b mistral-small-24b}"
 export DR_REPO DR_STUDY DR_MODELS_DIR DR_MODELS
+[ -z "${DR_LABELS:-}" ] || export DR_LABELS="$(cd "$(dirname "$DR_LABELS")" && pwd)/$(basename "$DR_LABELS")"
+DEPEND=()
+[ -z "${DR_AFTER:-}" ] || DEPEND=(--dependency="afterany:$DR_AFTER")
 read -r -a MODEL_LIST <<< "$DR_MODELS"
 LAST=$(( ${#MODEL_LIST[@]} - 1 ))
 mkdir -p "$DR_STUDY/logs"
@@ -39,7 +46,7 @@ time_for() {  # generous limits; a task that runs out is resumed by resubmitting
 submit() {  # step pi lambda name
   export DR_STEP="$1" DR_PI="$2" DR_LAMBDA="$3"
   local t="${DR_TIME:-$(time_for "$1" "${2:-0}")}"
-  local cmd=(sbatch --parsable --job-name="$4" --time="$t" --array="0-$LAST"
+  local cmd=(sbatch --parsable --job-name="$4" --time="$t" --array="0-$LAST" "${DEPEND[@]}"
              --output="$DR_STUDY/logs/%x_%A_%a.out" --export=ALL "$DR_REPO/slurm/study.sbatch")
   if [ "${DR_DRY:-0}" = 1 ]; then
     echo "DRY: DR_STEP=$1 DR_PI=$2 DR_LAMBDA=$3 ${cmd[*]}"
@@ -47,7 +54,7 @@ submit() {  # step pi lambda name
     sbatch --test-only "${cmd[@]:1}"
   else
     local id; id=$("${cmd[@]}")
-    echo "submitted $4: job $id, ${#MODEL_LIST[@]} tasks (${DR_MODELS}), time $t"
+    echo "submitted $4: job $id, ${#MODEL_LIST[@]} tasks, time $t${DR_AFTER:+, after job $DR_AFTER}"
     echo "$(date '+%F %T') $4 $id $DR_MODELS" >> "$DR_STUDY/logs/dispatched.txt"
   fi
 }
@@ -66,16 +73,26 @@ op() {  # pi lambda(1-4 or name)
   fi
 }
 
+need_pool() {  # chunks exist, or the jobs will build them (DR_AFTER + DR_LABELS)
+  [ -f "$DR_STUDY/chunks/chunks.xlsx" ] && return 0
+  if [ -n "${DR_AFTER:-}" ] && [ -n "${DR_LABELS:-}" ]; then
+    [ -f "$DR_LABELS" ] || { echo "DR_LABELS not found: $DR_LABELS"; exit 1; }
+    return 0
+  fi
+  echo "missing $DR_STUDY/chunks/chunks.xlsx: run dr.pool first, or set DR_AFTER=<ICF job> and DR_LABELS"
+  exit 1
+}
+
 case "${1:-}" in
   icf)
     [ -f "$DR_STUDY/icf_data/chunks.xlsx" ] || { echo "missing $DR_STUDY/icf_data/chunks.xlsx (run dr.chunks first)"; exit 1; }
     submit icf "" "" icf ;;
   all)
-    [ -f "$DR_STUDY/chunks/chunks.xlsx" ] || { echo "missing $DR_STUDY/chunks/chunks.xlsx (run dr.pool first)"; exit 1; }
+    need_pool
     for pi in 1 2 3 4 5 6; do for lam in 1 2 3; do op "$pi" "$lam"; done; done
     op 5 4; op 6 4 ;;
   [1-6])
-    [ -f "$DR_STUDY/chunks/chunks.xlsx" ] || { echo "missing $DR_STUDY/chunks/chunks.xlsx (run dr.pool first)"; exit 1; }
+    need_pool
     op "$1" "${2:?give lambda (1-4)}" ;;
-  *) sed -n '2,21p' "$0"; exit 2 ;;
+  *) sed -n '2,25p' "$0"; exit 2 ;;
 esac

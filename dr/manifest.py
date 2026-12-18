@@ -29,7 +29,11 @@ def _locked(path):
         except ImportError:  # Windows: no concurrent jobs
             yield
             return
-        fcntl.flock(handle, fcntl.LOCK_EX)
+        try:
+            fcntl.flock(handle, fcntl.LOCK_EX)
+        except OSError:  # filesystem without lock support: proceed unlocked
+            yield
+            return
         try:
             yield
         finally:

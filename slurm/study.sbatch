@@ -6,6 +6,9 @@
 #   DR_LAMBDA  label | distribution | score (rating)
 #   DR_MODELS  space-separated model keys; task i runs the i-th
 #   DR_REPO, DR_STUDY, DR_MODELS_DIR
+#   DR_LABELS  labels workbook; needed when the pool does not exist yet (see ensure_pool)
+#   DR_MIN_ICF minimum share of labelled clients with ICF, per model, to build the pool [0.9]
+#   DR_POOL_ARGS extra dr.pool arguments, e.g. "--n-chunks 100 --chunk-size 20"
 # Runs resume: resubmitting the same dispatch skips every finished record.
 #SBATCH --account=def-abouee
 #SBATCH --nodes=1
@@ -26,6 +29,35 @@ mkdir -p "$HF_HOME" "$VLLM_CACHE_ROOT" "$TRITON_CACHE_DIR" "$TORCHINDUCTOR_CACHE
 nvidia-smi --query-gpu=name,memory.total --format=csv,noheader
 
 cd "$DR_REPO" || exit 1
+
+# Rating and allocation need the pool and chunks (dr.pool), which can only be built after ICF.
+# When dispatched with a dependency on the ICF job, the first task to start builds them while
+# the others wait. The lock is a directory (mkdir is atomic on shared filesystems); a lock left
+# by a killed task is removed after 20 minutes. The pool is complete once dr.pool has written
+# the exclusions (its last file).
+ensure_pool() {
+  local done="$DR_STUDY/outputs/excluded_clients.json" lock="$DR_STUDY/pool.lock.d" rc
+  while ! { [ -f "$done" ] && [ -f "$DR_STUDY/chunks/chunks.xlsx" ]; }; do
+    if mkdir "$lock" 2>/dev/null; then
+      if [ -f "$done" ] && [ -f "$DR_STUDY/chunks/chunks.xlsx" ]; then rmdir "$lock"; break; fi
+      [ -n "${DR_LABELS:-}" ] || { echo "no pool yet and DR_LABELS is not set"; rmdir "$lock"; return 3; }
+      echo ">>> $(date '+%F %T') building the pool (dr.pool)"
+      # shellcheck disable=SC2086
+      python -m dr.pool --labels-file "$DR_LABELS" --outputs-dir "$DR_STUDY/outputs" \
+        --data-dir "$DR_STUDY/chunks" --min-icf-share "${DR_MIN_ICF:-0.9}" --force ${DR_POOL_ARGS:-}
+      rc=$?
+      rmdir "$lock"
+      [ $rc -eq 0 ] || { echo ">>> dr.pool failed (exit $rc)"; return 3; }
+    else
+      find "$lock" -maxdepth 0 -mmin +20 -exec rmdir {} \; 2>/dev/null
+      sleep 15
+    fi
+  done
+}
+if [ "$DR_STEP" != icf ]; then
+  ensure_pool || exit 3
+fi
+
 COMMON=(--model "$MODEL" --models-dir "$DR_MODELS_DIR" --outputs-dir "$DR_STUDY/outputs")
 case "$DR_STEP" in
   icf)
