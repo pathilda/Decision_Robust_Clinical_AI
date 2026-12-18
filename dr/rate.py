@@ -131,7 +131,9 @@ def run(ws, model, engine, revision, rungs, outputs, profiles, chunk_ids=None, b
         clinicians = all_profiles[profile] if profile else None
         requests = build_requests(model, rung, output, profile, chunk_cohorts, clinicians)
         store = JsonlStore(ws.rating(model, rung, output, profile))
-        summary = run_requests(engine, requests, store, revision, batch_size)
+        # Rungs 1-3 show only the target, so a client sampled into several chunks has the same
+        # prompt in each: it is generated once and the record copied (see run_requests).
+        summary = run_requests(engine, requests, store, revision, batch_size, share_identical=True)
         summary.update(step="rating", model=model, rung=rung, output=output, profile=profile)
         print(json.dumps(summary))
         summaries.append(summary)

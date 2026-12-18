@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import platform
+from contextlib import contextmanager
 
 from .common import (
     CONFIG_DIR,
@@ -18,8 +19,30 @@ from .common import (
 )
 
 
+@contextmanager
+def _locked(path):
+    """Exclusive lock beside ``path`` (one SLURM array task per model may update at once)."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with open(path.with_suffix(".lock"), "w") as handle:
+        try:
+            import fcntl
+        except ImportError:  # Windows: no concurrent jobs
+            yield
+            return
+        fcntl.flock(handle, fcntl.LOCK_EX)
+        try:
+            yield
+        finally:
+            fcntl.flock(handle, fcntl.LOCK_UN)
+
+
 def update(ws, model=None, engine_info=None):
     """Merge the shared section and (optionally) one model's engine section."""
+    with _locked(ws.manifest):
+        return _update(ws, model, engine_info)
+
+
+def _update(ws, model, engine_info):
     manifest = {}
     if ws.manifest.is_file():
         manifest = json.loads(ws.manifest.read_text(encoding="utf-8"))

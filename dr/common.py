@@ -310,7 +310,7 @@ class JsonlStore:
 def write_json_atomic(path, payload):
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    temporary = path.with_suffix(path.suffix + ".tmp")
+    temporary = path.with_suffix(f"{path.suffix}.{os.getpid()}.tmp")
     temporary.write_text(
         json.dumps(payload, indent=2, ensure_ascii=False, allow_nan=False, default=str),
         encoding="utf-8",

@@ -293,16 +293,58 @@ def _attempt_plan(base_tokens, seed, room):
     return [(1, min(base_tokens, room), seed), (2, doubled, seed), (3, doubled, seed + 1)]
 
 
-def run_requests(engine, requests, store, revision, batch_size=512, seed=None):
+def _shared_record(record, request):
+    """A copy of ``record`` filed under another request with the identical prompt."""
+    return {**record, "key": request.key, **request.meta,
+            "shared_from": record.get("shared_from") or record["key"], "timestamp": now()}
+
+
+def run_requests(engine, requests, store, revision, batch_size=512, seed=None,
+                 share_identical=False):
     """Generate every request not already done in ``store`` (resume) and persist records.
 
     Returns a summary dict. Prompts are never truncated: a prompt that leaves fewer than
     max_new_tokens of context is recorded with skipped_reason="prompt_too_long".
+
+    share_identical: requests whose prompt is identical (one store = one configuration, so the
+    schema and max_tokens are the same too) are generated once and
+    the record is copied to the others (field "shared_from" names the generated key); a prompt
+    already answered successfully in ``store`` under another key is copied without generating.
+    Used where the same client prompt recurs across chunks (rating rungs 1-3).
     """
     seed = int(models_config()["sampling"]["seed"] if seed is None else seed)
     todo = [r for r in requests if not store.done(r.key, r.prompt_hash)]
     summary = {"requested": len(requests), "reused": len(requests) - len(todo), "ok": 0,
-               "failed": 0, "prompt_too_long": 0}
+               "failed": 0, "prompt_too_long": 0, "shared": 0}
+    followers = {}
+
+    def persist(records):
+        copies = [_shared_record(rec, f) for rec in records for f in followers.get(rec["key"], ())]
+        for copy in copies:
+            status = ("prompt_too_long" if copy.get("skipped_reason") == "prompt_too_long"
+                      else "ok" if copy.get("parse_ok") else "failed")
+            summary[status] += 1
+        summary["shared"] += len(copies)
+        store.append(records + copies)
+
+    if share_identical:
+        answered = {}
+        for rec in store.ok().values():
+            answered.setdefault(rec["prompt_hash"], rec)
+        groups = {}
+        for r in todo:
+            groups.setdefault(r.prompt_hash, []).append(r)
+        todo, copies = [], []
+        for phash, group in groups.items():
+            prior = answered.get(phash)
+            if prior is not None:
+                copies.extend(_shared_record(prior, r) for r in group)
+                continue
+            todo.append(group[0])
+            followers[group[0].key] = group[1:]
+        summary["ok"] += len(copies)
+        summary["shared"] += len(copies)
+        store.append(copies)
     for start in range(0, len(todo), batch_size):
         batch = todo[start : start + batch_size]
         live, records = [], []
@@ -319,7 +361,7 @@ def run_requests(engine, requests, store, revision, batch_size=512, seed=None):
                 summary["prompt_too_long"] += 1
                 continue
             live.append((request, _attempt_plan(request.max_tokens, seed, room), []))
-        store.append(records)
+        persist(records)
         for attempt in range(3):
             if not live:
                 break
@@ -367,7 +409,7 @@ def run_requests(engine, requests, store, revision, batch_size=512, seed=None):
                             max_tokens=max_tokens, seed_used=used_seed, **extra)
                 )
                 summary["ok"] += 1
-            store.append(records)
+            persist(records)
             live = remaining
     return summary
 
