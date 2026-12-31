@@ -590,7 +590,7 @@ html, body { background: var(--bg); }
 
 <!-- 15. Results E -->
 <section>
-  <h2><span class="kicker">Results · the LLM as decision-maker</span>LLM allocation &#955;<sub>4</sub> vs. the decision rule on LLM assessments (&#960;<sub>5</sub>–&#960;<sub>6</sub>)</h2>
+  <h2><span class="kicker">Results · the LLM as decision-maker</span>LLM allocation &#955;<sub>4</sub> vs. the decision rule on LLM assessments <span id="alloc-levels"></span></h2>
   <div class="ctl" data-for="E"></div>
   <div class="cols c73">
     <div><div class="plot" id="plot-E1" style="height:590px"></div></div>
@@ -669,7 +669,7 @@ const OUTPUTS = [
 ].filter(o => !EXCLUDED.includes(o.key) && (o.key === "allocation" || D.cells.some(c => c.output === o.key)));
 const RATING_NAMES = OUTPUTS.filter(o => o.key !== "allocation").map(o => o.key === "label" ? "class" : o.key);
 const listText = a => a.length < 3 ? a.join(" or ") : a.slice(0, -1).join(", ") + " or " + a[a.length - 1];
-const RUNGS = [
+const ALL_RUNGS = [
   { k: 1, name: "Profile only", sees: "one client's ICF profile" },
   { k: 2, name: "+ Purpose", sees: "the profile, and that ratings feed a caseload assignment" },
   { k: 3, name: "+ Goal", sees: "the above, plus the goal: equal final caseloads" },
@@ -677,6 +677,11 @@ const RUNGS = [
   { k: 5, name: "+ Clinicians", sees: "the above, plus each clinician's caseload and capacity" },
   { k: 6, name: "+ Formal model", sees: "the above, plus the exact optimization problem" },
 ];
+// Information levels with results in this deck (collect --rungs); the framework slides show all six.
+const RUNGS = ALL_RUNGS.filter(r => !D.rungs || D.rungs.includes(r.k));
+const LAST = RUNGS[RUNGS.length - 1].k, ALLOC_RUNGS = RUNGS.filter(r => r.k >= 5).map(r => r.k);
+const MISSING_RUNGS = ALL_RUNGS.filter(r => !RUNGS.includes(r)).map(r => r.k);
+document.getElementById("alloc-levels").innerHTML = "(" + ALLOC_RUNGS.map(k => `&#960;<sub>${k}</sub>`).join("–") + ")";
 const RUNG_TEXT = {
   1: "The model sees only one client's ICF profile and rates it. No decision context.",
   2: "Adds the purpose: the rating is an input to assigning new clients to existing clinicians.",
@@ -835,10 +840,13 @@ const L = D.labels, CLASS_IDS = D.classes.map(c => String(c.id));
 const nChunks = Object.keys(L.chunks).length;
 const reused = Object.keys(L.usage || {}).some(k => Number(k) > 1);
 const nStates = Object.keys(D.profiles).length;
+const RANDOM_MIX = D.sampling === "labelled_random_with_replacement";  // dr.pool; otherwise class-stratified
+// The written takeaways describe the 8-mixture pilot; drop them for any other data.
+if (nChunks !== 8) document.querySelectorAll(".takeaways").forEach(el => el.remove());
 document.getElementById("kpis").innerHTML = [
   [L.all.n, "patients labelled by SLP clinicians (class + confidence)"],
   [L.n_icf_all, `with an ICF profile from all ${MODELS.length} models`],
-  [`${nChunks} × ${L.chunk_size}`, `class-stratified patient mixtures ${SYM("<i>I</i> &#8712; &#8499;")} (${reused ? "some patients reused" : "each patient used once"})`],
+  [`${nChunks} × ${L.chunk_size}`, `${RANDOM_MIX ? "random" : "class-stratified"} patient mixtures ${SYM("<i>I</i> &#8712; &#8499;")} (${reused ? "some patients reused" : "each patient used once"})`],
   [nChunks * nStates, `instances per operating point (${nChunks} mixtures × ${nStates} initial states)`],
 ].map(([v, l]) => `<div class="kpi"><div class="v">${v}</div><div class="l">${l}</div></div>`).join("");
 
@@ -952,7 +960,7 @@ RENDER.profiles = function () {
     (same(c => c.capacity) ? `capacity ${SYM("<i>N<sub>j</sub></i>")} = ${c0.capacity}` : "capacities vary") +
     `. The states differ only in how the total complexity ${SYM("<i>c<sub>j</sub></i>")} is spread.`;
   document.getElementById("mix-title").textContent = `${nChunks} mixtures of |I| = ${L.chunk_size} new patients`;
-  document.getElementById("mix-note").innerHTML = `Drawn from the ${L.used.n} labelled patients used, stratified so each mixture keeps the overall class shares; ${reused ? "some patients appear in more than one mixture" : "each patient appears in exactly one mixture"}.`;
+  document.getElementById("mix-note").innerHTML = `Drawn from the ${L.used.n} labelled patients used, ${RANDOM_MIX ? "uniformly at random, so the class shares vary between mixtures" : "stratified so each mixture keeps the overall class shares"}; ${reused ? "some patients appear in more than one mixture" : "each patient appears in exactly one mixture"}.`;
   const room = c0.capacity - c0.initial_count;
   document.getElementById("instances-note").innerHTML =
     `<b>${nChunks} × ${nStates} = ${nChunks * nStates} instances per operating point</b> (each clinician has room for ${room} of the ${L.chunk_size} new patients). ` +
@@ -964,13 +972,13 @@ RENDER.chunks = function () {
   const ids = Object.keys(L.chunks);
   const traces = CLASS_IDS.map((k, i) => ({
     type: "bar", orientation: "h", name: `Class ${k}`, y: ids, x: ids.map(c => L.chunks[c][k] || 0),
-    marker: { color: CLASS_RAMP[i], line: { color: SURF, width: 2 } },
-    text: ids.map(c => (L.chunks[c][k] || 0) ? String(L.chunks[c][k]) : ""), textposition: "inside", insidetextanchor: "middle",
+    marker: { color: CLASS_RAMP[i], line: { color: SURF, width: ids.length > 30 ? 0 : 2 } },
+    text: ids.length > 30 ? undefined : ids.map(c => (L.chunks[c][k] || 0) ? String(L.chunks[c][k]) : ""), textposition: "inside", insidetextanchor: "middle",
     textfont: { size: 14, color: i < 2 ? "#0b1d36" : "white" },
     hovertemplate: `<b>Mixture %{y}</b><br>Class ${k}: %{x} patients<extra></extra>` }));
   draw("plot-chunks", traces, { ...BASE_LAYOUT(), barmode: "stack", bargap: 0.28,
     xaxis: axis({ title: { text: "new patients per class (clinician labels)" }, range: [0, L.chunk_size], dtick: 5 }),
-    yaxis: axis({ showgrid: false, autorange: "reversed", tickfont: { size: 15, color: INK } }),
+    yaxis: axis({ showgrid: false, autorange: "reversed", tickfont: { size: ids.length > 30 ? 12 : 15, color: INK }, ...(ids.length > 30 ? { nticks: 12 } : {}) }),
     legend: { orientation: "h", x: 0, y: 1.12, traceorder: "normal" }, margin: { l: 50, r: 10, t: 40, b: 50 } });
 };
 
@@ -983,7 +991,7 @@ const UB = D.uniform_benchmark || null;
 const BENCH_NAME = "Equal-complexity benchmark";
 const BENCH_COLOR = "#5f5e5a";
 const ALLOC_SEQ = [[0, "#fff6e0"], [0.3, "#fbd78a"], [0.65, "#e9a21a"], [1, "#8f5600"]];
-const rungLabel = r => `π<sub>${r}</sub> · ${RUNGS[r - 1].name}`;
+const rungLabel = r => `π<sub>${r}</sub> · ${ALL_RUNGS[r - 1].name}`;
 function stats(c, prof) {
   if (!c) return null;
   if (!prof || prof === "all") return c;
@@ -1016,7 +1024,7 @@ function unitVals(metric, c, prof) {
   return rows.map(u => u[UNIT_KEY[metric]]).filter(v => v !== null && v !== undefined && !Number.isNaN(v));
 }
 const boxStyle = color => ({ fillcolor: color + "33", line: { color, width: 1.6 }, marker: { color, size: 4, opacity: 0.7 },
-  boxpoints: "all", jitter: 0.35, pointpos: 0, boxmean: true, whiskerwidth: 0.6 });
+  boxpoints: nChunks > 30 ? "outliers" : "all", jitter: 0.35, pointpos: 0, boxmean: true, whiskerwidth: 0.6 });
 function nText(s) {
   if (!s) return "not run";
   if (s.output === "allocation") return `${s.n_feasible ?? 0}/${s.n_expected} feasible allocations`;
@@ -1073,7 +1081,7 @@ function gridPlot(id, { cols, val, M, hover, star }) {
   const SHORT_OUT = { label: "Label", distribution: "Dist.", score: "Score", allocation: "Alloc." };
   const colName = o => compact ? SHORT_OUT[o.key] : o.name;
   const xs = cols.map(colName);
-  const yName = k => `π${k} · ${RUNGS[k - 1].name}`;
+  const yName = k => `π${k} · ${ALL_RUNGS[k - 1].name}`;
   const ys = RUNGS.map(r => yName(r.k));
   const cellFont = compact ? 12 : 15;
   MODELS.forEach((m, i) => {
@@ -1166,7 +1174,7 @@ buildControls("Q", [
 ]);
 document.getElementById("lede-Q").innerHTML =
   `Quadratic weighted kappa between ${SYM("<i>&#375;<sub>i</sub></i>")} and the clinicians' class (distribution: most likely class; score: nearest class score). ` +
-  `1 = perfect, 0 = chance. At ${PI(5)}–${PI(6)} the ratings depend on the initial state; "All" pools the three.`;
+  `1 = perfect, 0 = chance. At ${ALLOC_RUNGS.map(PI).join("–") || PI(5)} the ratings depend on the initial state; "All" pools the three.`;
 RENDER.Q = function () {
   const { conf, prof, view } = state.Q, outs = OUTPUTS.filter(o => o.key !== "allocation");
   const shown = MODELS.filter(m => !m.placeholder);
@@ -1295,7 +1303,7 @@ RENDER.C = function () {
   const layout = { ...BASE_LAYOUT(), margin: { l: 80, r: 20, t: 70, b: 60 }, legend: { orientation: "h", x: 0, y: 1.14 } };
   panels.forEach((p, i) => {
     const sfx = i ? i + 1 : "";
-    layout[`xaxis${sfx}`] = axis({ domain: p.x, anchor: `y${sfx}`, tickvals: [1, 2, 3, 4, 5, 6], ticktext: [1, 2, 3, 4, 5, 6].map(k => `π<sub>${k}</sub>`), range: [0.6, 6.4], title: { text: p.bottom ? "information level" : "" }, fixedrange: true, showgrid: false, showticklabels: !p.noTicks });
+    layout[`xaxis${sfx}`] = axis({ domain: p.x, anchor: `y${sfx}`, tickvals: RUNGS.map(r => r.k), ticktext: RUNGS.map(r => r.k).map(k => `π<sub>${k}</sub>`), range: [RUNGS[0].k - 0.4, LAST + 0.4], title: { text: p.bottom ? "information level" : "" }, fixedrange: true, showgrid: false, showticklabels: !p.noTicks });
     layout[`yaxis${sfx}`] = axis({ domain: p.y, anchor: `x${sfx}`, range: p.range, fixedrange: true, nticks: p.small ? 4 : 7,
       title: { text: p.yTitle ? M.label + betterText(M) : "" } });
     ann.push({ text: p.small ? p.title : `<b>${p.title}</b>`, xref: "paper", yref: "paper", x: (p.x[0] + p.x[1]) / 2, y: p.y[1] + 0.01, yanchor: "bottom", showarrow: false,
@@ -1372,7 +1380,7 @@ RENDER.D = function () {
 // ------------------------------------------------------------------ view E: allocation
 buildControls("E", [{ label: "Initial caseload", k: "prof", options: PROFILE_OPTIONS }]);
 RENDER.E = function () {
-  const { prof } = state.E, rungs = [5, 6];
+  const { prof } = state.E, rungs = ALLOC_RUNGS;
   const t1 = MODELS.map(m => ({ type: "bar", name: mName(m), x: rungs.map(r => `π<sub>${r}</sub>`),
     y: rungs.map(r => (stats(cell(m.key, r, "allocation"), prof) || {}).n_feasible ?? 0),
     marker: { color: m.color, line: { color: SURF, width: 2 } },
@@ -1392,10 +1400,10 @@ RENDER.E = function () {
   traces.push(...benchLegend(b !== null));
   const yax = r => axis({ showgrid: false, autorange: "reversed", zeroline: false, title: { text: `π<sub>${r}</sub>` }, tickvals: ready.map((_, i) => i), ticktext: ready.map(m => m.name), tickfont: { size: 15, color: INK } });
   draw("plot-E2", traces, { ...BASE_LAYOUT(), title: { text: "Decision regret: LLM allocation vs. OR on each output", x: 0, font: { size: 20 } },
-    grid: { rows: 2, columns: 1, pattern: "independent", roworder: "top to bottom" },
-    xaxis: axis({ title: { text: "" }, rangemode: "tozero" }), xaxis2: axis({ title: { text: "regret (lower is better)" }, rangemode: "tozero", matches: "x" }),
-    yaxis: yax(5), yaxis2: yax(6),
-    shapes: b !== null ? [benchLine(b, b, 0, 1, "x", "y domain"), benchLine(b, b, 0, 1, "x2", "y2 domain")] : [],
+    grid: { rows: rungs.length, columns: 1, pattern: "independent", roworder: "top to bottom" },
+    xaxis: axis({ title: { text: rungs.length > 1 ? "" : "regret (lower is better)" }, rangemode: "tozero" }), yaxis: yax(rungs[0]),
+    ...(rungs.length > 1 ? { xaxis2: axis({ title: { text: "regret (lower is better)" }, rangemode: "tozero", matches: "x" }), yaxis2: yax(rungs[1]) } : {}),
+    shapes: b !== null ? rungs.map((_, i) => benchLine(b, b, 0, 1, i ? "x2" : "x", i ? "y2 domain" : "y domain")) : [],
     legend: { orientation: "h", x: 0, y: 1.0, yanchor: "bottom" }, margin: { l: 150, r: 10, t: 100, b: 60 }, boxmode: "overlay" });
 };
 
@@ -1429,13 +1437,13 @@ if (!UB && document.getElementById("bench-box")) document.getElementById("bench-
   const set = (id, html) => { const el = document.getElementById(id); if (el) el.innerHTML = html; };
   set("lede-A", `Mean decision regret ${SYM("<i>R</i>")} over the ${N} instances of each operating point (${nChunks} mixtures × ${nStates} initial states). 0 = as good as the decision under the clinicians' assessments; lower is better.`);
   set("lede-B", `Each box is the spread of regret over the ${N} instances (${nChunks} mixtures ${SYM("<i>I</i> &#8712; &#8499;")} × ${nStates} initial states ${SYM("<i>&#920;<sub>J</sub></i> &#8712; &#119982;")}): a narrow box is robust, a wide one fragile. Line = median, dashed tick = mean; models run top to bottom in legend order. LLM allocation has its own axis.`);
-  set("lede-C", `Regret at each information level ${PI(1)}–${PI(6)}, as boxes over the ${N} instances. <b>Models</b> compares models within each output; <b>Outputs</b> compares outputs within each model.`);
-  set("note-E", `<b>Why ${N}?</b> At each of ${PI(5)} and ${PI(6)}, every model makes one allocation per instance: ${nChunks} patient mixtures × ${nStates} initial states = <b>${N} allocations</b>. ` +
+  set("lede-C", `Regret at each information level ${PI(RUNGS[0].k)}–${PI(LAST)}, as boxes over the ${N} instances. <b>Models</b> compares models within each output; <b>Outputs</b> compares outputs within each model.`);
+  set("note-E", `<b>Why ${N}?</b> At ${ALLOC_RUNGS.length > 1 ? "each of " : ""}${ALLOC_RUNGS.map(PI).join(" and ")}, every model makes one allocation per instance: ${nChunks} patient mixtures × ${nStates} initial states = <b>${N} allocations</b>. ` +
     `The bars count the feasible ones (every patient assigned exactly once, within each clinician's capacity); regret is computed on those only.`);
-  const nPatients = L.used.n, nRatingCfg = RUNGS.filter(r => r.k <= 4).length * nOut + RUNGS.filter(r => r.k >= 5).length * nOut * nStates;
-  set("note-F", `<b>Why 432 OR pools per model?</b> ${RUNGS.length} information levels × ${nOut} rating outputs × ${nStates} initial states × ${nChunks} mixtures = <b>${RUNGS.length * nOut * nStates * nChunks}</b> pools, each solved once with ${NSEEDS} optimal solutions drawn. ` +
-    `Behind them: ${nPatients} patients × ${nRatingCfg} rating configurations = <b>${(nPatients * nRatingCfg).toLocaleString("en-US")} ratings</b> ` +
-    `(${PI(1)}–${PI(4)}: ${nOut} outputs; ${PI(5)}–${PI(6)}: ${nOut} outputs × ${nStates} states, since the ratings see the clinicians), and ${nAllocLv} levels × ${nStates} states × ${nChunks} mixtures = <b>${nAllocLv * nStates * nChunks} LLM allocations</b>.`);
+  const nPatients = RANDOM_MIX ? nChunks * L.chunk_size : L.used.n, nRatingCfg = RUNGS.filter(r => r.k <= 4).length * nOut + RUNGS.filter(r => r.k >= 5).length * nOut * nStates;
+  set("note-F", `<b>Why ${RUNGS.length * nOut * nStates * nChunks} OR pools per model?</b> ${RUNGS.length} information levels × ${nOut} rating outputs × ${nStates} initial states × ${nChunks} mixtures = <b>${RUNGS.length * nOut * nStates * nChunks}</b> pools, each solved once with ${NSEEDS} optimal solutions drawn. ` +
+    `Behind them: ${nPatients.toLocaleString("en-US")} ${RANDOM_MIX ? `patient slots (${nChunks} mixtures × ${L.chunk_size})` : "patients"} × ${nRatingCfg} rating configurations = <b>${(nPatients * nRatingCfg).toLocaleString("en-US")} ratings</b> ` +
+    `(${PI(1)}–${PI(4)}: ${nOut} outputs; ${ALLOC_RUNGS.map(PI).join("–")}: ${nOut} outputs × ${nStates} states, since the ratings see the clinicians), and ${nAllocLv} level${nAllocLv > 1 ? "s" : ""} × ${nStates} states × ${nChunks} mixtures = <b>${nAllocLv * nStates * nChunks} LLM allocations</b>.`);
 })();
 
 (function caveats() {
@@ -1454,11 +1462,12 @@ if (!UB && document.getElementById("bench-box")) document.getElementById("bench-
   ];
   if (document.getElementById("caveats")) document.getElementById("caveats").innerHTML = items.map(t => `<li>${t}</li>`).join("");
   document.getElementById("next-steps").innerHTML = [
+    ...(MISSING_RUNGS.length ? [`Add ${MISSING_RUNGS.map(PI).join(", ")} when its inference completes`] : []),
     ...((D.pending_models || []).length ? [`Add ${D.pending_models.join(", ")} when inference completes`] : []),
     "Re-solve timed-out distribution pools with a longer limit",
     "Tie-break step: let the LLM choose among equally optimal allocations",
     "Break results down by clinician label confidence",
-    "Scale to the main study (48 chunks) once the view is chosen",
+    ...(nChunks < 48 ? ["Scale to the main study (48 chunks) once the view is chosen"] : []),
   ].map(t => `<li>${t}</li>`).join("");
 })();
 
@@ -1549,7 +1558,7 @@ RENDER.F = function () {
       });
       return { m, counts, total: a.expected || 0, detail };
     });
-    cats = ALLOC_BUCKETS; title = "Failed LLM allocations (rungs 5–6)"; xTitle = "allocations";
+    cats = ALLOC_BUCKETS; title = `Failed LLM allocations (${ALLOC_RUNGS.map(r => `π<sub>${r}</sub>`).join("–")})`; xTitle = "allocations";
   }
   const lay = failLayout(title, unit, xTitle);
   if (unit === "pct") {

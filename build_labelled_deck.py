@@ -110,6 +110,8 @@ def collect(args):
     ws = Workspace(args.data_dir, args.outputs_dir)
     classes = classes_config()
     ids, scores = classes["ids"], classes["scores"]
+    rungs = [r for r in RUNGS if r in (args.rungs or RUNGS)]
+    allocation_rungs = [r for r in ALLOCATION_RUNGS if r in rungs]
 
     # ---- labels
     frame = read_table(args.labels_file, args.sheet)
@@ -262,7 +264,7 @@ def collect(args):
     for model in args.models:
         if model in args.placeholder_models:
             continue  # shown as "results pending" in the deck
-        for rung in RUNGS:
+        for rung in rungs:
             for output in RATING_OUTPUTS:
                 pairs, chunk_pairs, conf_pairs, failed, total = {}, {}, {}, 0, 0
                 for profile in [None] if rung <= 4 else kept_profiles(output):
@@ -309,7 +311,7 @@ def collect(args):
                                  if path.is_file() else "missing"] += 1
                 cell["statuses"] = dict(statuses)
                 cells.append(cell)
-        for rung in ALLOCATION_RUNGS:
+        for rung in allocation_rungs:
             part = alloc[(alloc.model == model) & (alloc.rung == rung)] if not alloc.empty else alloc
             cell = {"model": model, "rung": rung, "output": "allocation", "n_expected": n_expected,
                     "n_alloc": len(part)}
@@ -322,7 +324,7 @@ def collect(args):
             cells.append(cell)
 
     failures = collect_failures(ws, args, chunk_set, chunk_ids, normalize_id, JsonlStore,
-                                RUNGS, RATING_OUTPUTS, PROFILE_IDS, ALLOCATION_RUNGS)
+                                rungs, RATING_OUTPUTS, PROFILE_IDS, allocation_rungs)
 
     uniform = None
     if benchmark_output:
@@ -353,6 +355,8 @@ def collect(args):
         "synthetic": False,
         "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
         "benchmark": args.benchmark_name,
+        "rungs": rungs,
+        "sampling": meta.get("kind"),
         "models": [{"key": m, "name": MODEL_NAMES.get(m, (m, m))[0],
                     "short": MODEL_NAMES.get(m, (m, m))[1],
                     "hf_id": models_config()["models"][m]["hf_id"],
@@ -514,6 +518,8 @@ def main(argv=None):
                         "output and use its OR results as the equal-complexity benchmark")
     c.add_argument("--chunk-ids", nargs="+", default=None,
                    help="use only these chunks (e.g. L1 L2 L3 L4 L5)")
+    c.add_argument("--rungs", type=int, nargs="+", choices=range(1, 7), default=None,
+                   help="information levels to include, e.g. 1 2 3 4 5 (default: all six)")
     c.add_argument("--exclude-or", nargs="*", default=[], metavar="OUTPUT:PROFILE",
                    help="leave these rating output x load profile results out, e.g. distribution:balanced")
     c.add_argument("--out", type=Path, required=True)

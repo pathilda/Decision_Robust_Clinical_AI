@@ -104,6 +104,8 @@ def main(argv=None):
     p.add_argument("--benchmark-class-column", default="class")
     p.add_argument("--benchmark-name", default=None)
     p.add_argument("--chunk-ids", nargs="+", default=None)
+    p.add_argument("--rungs", type=int, nargs="+", choices=RUNGS, default=list(RUNGS),
+                   help="evaluate only these information levels, e.g. 1 2 3 4 5")
     add_workspace_argument(p)
     add_gurobi_argument(p)
     args = p.parse_args(argv)
@@ -142,7 +144,7 @@ def main(argv=None):
         for model in args.models:
             chunk_cohorts = cohorts(ws, model, args.chunk_ids)
             # accuracy of point assessments vs benchmark (profile-free benchmark rows only)
-            for rung in RUNGS:
+            for rung in args.rungs:
                 for output in ("label", "distribution"):
                     for profile in ([None] if rung <= 4 else PROFILE_IDS):
                         store = JsonlStore(ws.rating(model, rung, output, profile))
@@ -169,7 +171,7 @@ def main(argv=None):
                     base = {"model": model, "chunk_id": chunk_id, "profile": profile,
                             "benchmark_optimum": ctx[2]["g"]}
                     # (a) OR on ratings, every seed (existing per-seed evaluation)
-                    for rung in RUNGS:
+                    for rung in args.rungs:
                         for output in RATING_OUTPUTS:
                             path = ws.candidates(model, rung, output, profile, chunk_id)
                             if not path.is_file():
@@ -187,7 +189,7 @@ def main(argv=None):
                                                 "source_objective": s["objective_value"],
                                                 **metrics(ctx, assignment)})
                     # (b) full allocation
-                    for rung in ALLOCATION_RUNGS:
+                    for rung in [r for r in ALLOCATION_RUNGS if r in args.rungs]:
                         record = JsonlStore(ws.allocation(model, rung, profile)).get(str(chunk_id))
                         if not record or not record.get("parse_ok"):
                             alloc_rows.append({**base, "step": "allocation", "rung": rung,
@@ -200,7 +202,7 @@ def main(argv=None):
                             row.update(metrics(ctx, record["assignment"]))
                         alloc_rows.append(row)
                     # (c) tie-break with pool bounds
-                    for rung in TIEBREAK_RUNGS:
+                    for rung in [r for r in TIEBREAK_RUNGS if r in args.rungs]:
                         for source in RATING_OUTPUTS:
                             record = JsonlStore(ws.tiebreak(model, rung, source, profile)).get(str(chunk_id))
                             path = ws.candidates(model, rung, source, profile, chunk_id)
