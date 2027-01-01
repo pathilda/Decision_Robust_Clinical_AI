@@ -242,6 +242,18 @@ html, body { background: var(--bg); }
 .norm-banner { position: fixed; top: 10px; right: 14px; z-index: 60; display: none; align-items: center; gap: 12px; background: var(--ink, #24334a); color: white; border-radius: 10px; padding: 7px 14px; font: 600 15px "Segoe UI", sans-serif; box-shadow: 0 3px 12px #1b468144; white-space: nowrap; }
 .synthetic-banner ~ .norm-banner { top: 50px; }
 .norm-banner button { font: 700 14px "Segoe UI", sans-serif; border: 0; border-radius: 7px; padding: 4px 12px; background: white; color: #24334a; cursor: pointer; }
+.norm-open { display: none; }
+.norm-open.on { display: block; position: fixed; top: 10px; right: 14px; z-index: 55; font: 600 14px "Segoe UI", sans-serif; border: 1px solid #bacde5; border-radius: 8px; padding: 6px 12px; background: white; color: var(--accent); cursor: pointer; }
+.norm-panel { display: none; position: fixed; top: 52px; right: 14px; z-index: 70; width: 640px; max-width: calc(100vw - 28px); max-height: calc(100vh - 110px); overflow-y: auto; box-sizing: border-box; background: white; color: #24334a; border: 1px solid #bacde5; border-radius: 12px; padding: 14px 18px; font: 15px/1.4 "Segoe UI", sans-serif; box-shadow: 0 8px 30px #1b468140; }
+.norm-panel.on { display: block; }
+.synthetic-banner ~ .norm-open.on { top: 50px; } .synthetic-banner ~ .norm-panel { top: 92px; }
+.norm-panel b.h { display: block; font-size: 17px; color: var(--accent); }
+.norm-panel .row { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; margin-top: 9px; } .norm-panel .row > span { width: 62px; font-weight: 600; font-size: 13px; }
+.norm-panel button { font: 600 13px "Segoe UI", sans-serif; border: 1px solid #bacde5; border-radius: 7px; padding: 4px 9px; background: white; color: var(--accent); cursor: pointer; }
+.norm-panel button[aria-pressed="true"], .norm-panel button.go { background: var(--accent); color: white; }
+.norm-panel button:disabled { opacity: .4; cursor: default; }
+.norm-panel .res { margin-top: 12px; padding: 8px 12px; border-radius: 8px; background: var(--accent-soft); }
+.norm-panel .warn { color: #a33b12; font-weight: 600; }
 .ptable-wrap { max-height: 208px; overflow-y: auto; margin-top: 4px; }
 .reveal table.ptable { width: 100%; border-collapse: collapse; font-size: 15px; margin: 0; }
 .reveal table.ptable th, .reveal table.ptable td { padding: 2px 10px; border-bottom: 1px solid #e6edf6; text-align: right; line-height: 1.35; }
@@ -667,6 +679,8 @@ html, body { background: var(--bg); }
 </div></div>
 
 <div class="norm-banner" id="norm-banner"></div>
+<button class="norm-open" id="norm-open">Normalize on common scenarios</button>
+<div class="norm-panel" id="norm-panel"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/reveal.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/plotly.js-dist-min@2.35.2/plotly.min.js"></script>
 <script>window.DECK_DATA = /*__DECK_DATA__*/null;</script>
@@ -1124,7 +1138,8 @@ function agreeStats(c, prof, conf) {
   return { n_pairs: tot[0], icc: iccOf(tot), qwk: qwkOf(tot), exact_pct: AGREE.exact_pct(tot), mae: AGREE.mae(tot), get icc_ci() { return ic(); }, get qwk_ci() { return qc(); } };
 }
 
-// ---- normalization: REF is the reference cell; S = the scenarios in which it succeeded
+// ---- normalization: S = the scenarios in which the reference cell succeeded, or (key null, `keys` set)
+// the scenarios in which every one of several selected cells succeeded
 let REF = null;
 const CACHE = new Map();
 const cached = (k, f) => { if (!CACHE.has(k)) CACHE.set(k, f()); return CACHE.get(k); };
@@ -1152,24 +1167,71 @@ function agreeOf(c, prof, conf) {  // agreement within one clinician-confidence 
   return cached(`a|${cellKey(c)}|${prof}|${conf}`, () => agreeStats(c, prof, conf));
 }
 const isRef = c => !!REF && !!c && cellKey(c) === REF.key;
+const inCommon = c => !!REF && !!REF.keys && !!c && REF.keys.has(cellKey(c));
+const refText = () => REF.keys ? `all ${REF.keys.size} selected configurations` : "the reference";
 function setReference(key) {
   const c = key && D.cells.find(x => cellKey(x) === key);
-  REF = null;
-  if (c) { const S = new Set(okUnits(c).map(scenarioKey)); REF = { key, c, S, chunks: new Set(okUnits(c).map(u => CHUNK_INDEX.get(u.chunk))) }; }
+  applyReference(c ? { key, c, S: new Set(okUnits(c).map(scenarioKey)) } : null);
+}
+// Scenarios in which every given cell succeeded. OR results left out of the deck on purpose do not count as failures.
+const LEFT_OUT = new Set(EXCLUDED_OR.map(e => `${e.output}|${e.profile}`));
+const ALL_SCENARIOS = BOOT.chunks.flatMap(ch => Object.keys(D.profiles).map(p => ({ key: `${ch}|${p}`, p })));
+const SUCCESS = new Map(D.cells.map(c => [cellKey(c), new Set(okUnits(c).map(scenarioKey))]));
+function commonScenarios(cells) {
+  return new Set(!cells.length ? [] : ALL_SCENARIOS.filter(s => cells.every(c => SUCCESS.get(cellKey(c)).has(s.key) || LEFT_OUT.has(`${c.output}|${s.p}`))).map(s => s.key));
+}
+function setCommon(keys) {
+  const cells = D.cells.filter(c => keys.includes(cellKey(c))), S = commonScenarios(cells);
+  if (S.size) applyReference({ key: null, keys: new Set(cells.map(cellKey)), S });
+  return S.size;
+}
+function applyReference(ref) {
+  REF = ref;
+  if (REF) REF.chunks = new Set([...REF.S].map(k => CHUNK_INDEX.get(k.slice(0, k.lastIndexOf("|")))));
   CACHE.clear();
-  const banner = document.getElementById("norm-banner");
+  const banner = document.getElementById("norm-banner"), c = REF && REF.c;
   banner.style.display = REF ? "flex" : "none";
-  if (REF) banner.innerHTML = `<span>Normalized to ${ALL_MODELS.find(m => m.key === c.model).name}, &#960;<sub>${c.rung}</sub>, &#955;<sub>${OUT_INDEX[c.output]}</sub>: ${REF.S.size} of ${plannedOf(c)} scenarios</span><button id="norm-reset">Reset</button>`;
+  if (REF) banner.innerHTML = (c ? `<span>Normalized to ${ALL_MODELS.find(m => m.key === c.model).name}, &#960;<sub>${c.rung}</sub>, &#955;<sub>${OUT_INDEX[c.output]}</sub>: ${REF.S.size} of ${plannedOf(c)} scenarios</span>`
+    : `<span>Normalized: ${REF.S.size} of ${ALL_SCENARIOS.length} scenarios, common to ${REF.keys.size} configurations</span>`) + `<button id="norm-edit">${c ? "Common scenarios" : "Change"}</button><button id="norm-reset">Reset</button>`;
+  togglePanel(false);
   notes();
   done.clear();  // hidden slides are redrawn when they are shown again
   renderSlide(Reveal.getCurrentSlide());
 }
+// Panel to choose the configurations that must all have succeeded.
+const NORM = { model: new Set(ALL_MODELS.filter(m => !m.placeholder).map(m => m.key)), rung: new Set(RUNGS.map(r => String(r.k))), output: new Set(OUTPUTS.map(o => o.key)), strict: false };
+const RESULT_PLOTS = ["Q", "A", "B", "C", "P", "G", "D", "E1"].map(k => `#plot-${k}`).join(",");
+function commonCells() {
+  const picked = D.cells.filter(c => NORM.model.has(c.model) && NORM.rung.has(String(c.rung)) && NORM.output.has(c.output));
+  return { picked, bad: picked.filter(unreliable), used: NORM.strict ? picked : picked.filter(c => !unreliable(c)) };
+}
+function renderPanel() {
+  const { bad, used } = commonCells(), S = commonScenarios(used), mix = new Set([...S].map(k => k.slice(0, k.lastIndexOf("|")))).size;
+  const chip = (k, v, t) => `<button data-n="${k}" data-v="${v}" aria-pressed="${NORM[k].has(String(v))}">${t}</button>`, row = (t, h) => `<div class="row"><span>${t}</span>${h}</div>`;
+  const per = Object.keys(D.profiles).map(p => `${PROFILE_NAMES[p].toLowerCase()} ${[...S].filter(k => k.endsWith("|" + p)).length}`).join(", ");
+  document.getElementById("norm-panel").innerHTML = `<b class="h">Normalize on common scenarios</b>Keep only the scenarios in which every selected configuration succeeded, so that all numbers rest on the same groups of clients.` +
+    row("Models", ALL_MODELS.filter(m => !m.placeholder).map(m => chip("model", m.key, m.name)).join("")) + row("Levels", RUNGS.map(r => chip("rung", r.k, `&#960;<sub>${r.k}</sub>`)).join("")) +
+    row("Outputs", OUTPUTS.map(o => chip("output", o.key, `&#955;<sub>${OUT_INDEX[o.key]}</sub> ${o.name}`)).join("")) +
+    (bad.length ? row("Unreliable", `<button data-n="strict" data-v="" aria-pressed="${!NORM.strict}">Leave out</button><button data-n="strict" data-v="1" aria-pressed="${NORM.strict}">Require too</button><em>${bad.length} selected with more than ${Math.round(100 * FAILURE_LIMIT)}% failures</em>`) : "") +
+    `<div class="res"><b>${S.size} of ${ALL_SCENARIOS.length} scenarios</b> succeeded in all ${used.length} configurations${S.size ? ` (${mix} of ${K} groups of clients; ${per})` : ""}.` +
+    (!used.length ? '<div class="warn">No configuration selected.</div>' : !S.size ? '<div class="warn">No common scenario. Deselect the configurations that fail most.</div>' : mix < 30 ? `<div class="warn">Only ${mix} groups of clients: means and intervals will be unstable.</div>` : "") +
+    `</div><div class="row"><button class="go" id="norm-apply"${S.size ? "" : " disabled"}>Normalize</button><button id="norm-close">Cancel</button></div>`;
+}
+function togglePanel(on) {
+  document.getElementById("norm-panel").classList.toggle("on", on); if (on) renderPanel();
+  const now = Reveal.getCurrentSlide(); document.getElementById("norm-open").classList.toggle("on", !REF && !!now && !!now.querySelector(RESULT_PLOTS));
+}
 document.addEventListener("click", e => {
-  if (e.target.id === "norm-reset") setReference(null);
+  const id = e.target.id, n = e.target.closest("#norm-panel [data-n]");
+  if (id === "norm-reset") setReference(null);
+  else if (id === "norm-open" || id === "norm-edit") togglePanel(!document.getElementById("norm-panel").classList.contains("on"));
+  else if (id === "norm-close") togglePanel(false);
+  else if (id === "norm-apply") setCommon(commonCells().used.map(cellKey));
+  else if (n) { const { n: k, v } = n.dataset; if (k === "strict") NORM.strict = !!v; else if (!NORM[k].delete(v)) NORM[k].add(v); renderPanel(); }
   const b = e.target.closest("[data-norm]"); if (b) setReference(b.dataset.norm);
 });
 const ciText = (ci, d, unit) => Array.isArray(ci) ? ` [${fmt(ci[0], d)}, ${fmt(ci[1], d)}]${unit || ""}` : "";
-const statusText = c => (unreliable(c) ? `<br><b>unreliable</b>: only ${okText(c)} scenarios succeeded` : "") + (isRef(c) ? "<br><b>normalization reference</b>" : "");
+const statusText = c => (unreliable(c) ? `<br><b>unreliable</b>: only ${okText(c)} scenarios succeeded` : "") + (isRef(c) ? "<br><b>normalization reference</b>" : inCommon(c) ? "<br>one of the configurations that define the common scenarios" : "");
 function value(metric, c, prof) {
   const M = METRICS[metric], s = stats(c, prof);
   if (!s) return null;
@@ -1483,7 +1545,7 @@ RENDER.A = function () {
   const b = benchVal("regret", prof);
   document.getElementById("hl-A").innerHTML = `Best operating point per model (${profText(prof)}): ` + bestText("regret", prof) +
     (b !== null ? ` &nbsp;·&nbsp; <b>${BENCH_NAME}</b>: ${fmt(b, M.d)}` : "") +
-    ` <span class="small">&nbsp;Mean regret over the instances. LLM allocation has its own scale. Unreliable cells are not ranked.${view === "grid" ? ` * fewer instances than ${REF ? "the reference" : "planned"}: some solves hit the time limit, ratings failed, or allocations were infeasible. ${HATCH_KEY}.${REF ? ' <span class="key ref"></span>Normalization reference.' : ""}` : ""} ${CI_NOTE}</span>`;
+    ` <span class="small">&nbsp;Mean regret over the instances. LLM allocation has its own scale. Unreliable cells are not ranked.${view === "grid" ? ` * fewer instances than ${REF ? REF.keys ? "the common scenarios" : "the reference" : "planned"}: some solves hit the time limit, ratings failed, or allocations were infeasible. ${HATCH_KEY}.${REF && !REF.keys ? ' <span class="key ref"></span>Normalization reference.' : ""}` : ""} ${CI_NOTE}</span>`;
 };
 const profText = p => p === "all" ? "all initial caseloads" : PROFILE_NAMES[p].toLowerCase() + " initial caseloads";
 
@@ -1621,7 +1683,7 @@ const hasCell = (m, r, o) => !!cell(m, r, o);
 const pickOutput = ["score", "label", "distribution", "allocation"].find(o => OUTPUTS.some(x => x.key === o));
 // Both slides share this selection. `show` holds legend choices that differ from the default visibility.
 state.P = { set: "all", mode: "models", model: (ALL_MODELS.find(m => m.key === START_MODELS[0]) || ALL_MODELS[0]).key, rung: RUNGS.some(r => r.k === 4) ? 4 : LAST, output: pickOutput,
-  prof: "all", scale: "clip", show: {}, custom: null, add: null };
+  prof: "all", scale: "clip", curve: "exact", show: {}, custom: null, add: null };
 function curveList() {
   const st = state.P, mod = k => ALL_MODELS.find(m => m.key === k), out = k => OUTPUTS.find(o => o.key === k);
   let list;
@@ -1661,7 +1723,7 @@ function compareControls() {
   const shown = curveList().filter(q => q.shown), mixed = shown.some(q => q.isAlloc) && shown.some(q => !q.isAlloc);
   document.querySelectorAll(".ctl[data-cmp]").forEach(box => {
     const profile = box.dataset.cmp === "P";
-    box.innerHTML = base + (profile ? sep + lbl("Initial caseload") + PROFILE_OPTIONS.map(([v, t]) => btn("prof", v, t, st.prof === v)).join("") : "") +
+    box.innerHTML = base + (profile ? sep + lbl("Initial caseload") + PROFILE_OPTIONS.map(([v, t]) => btn("prof", v, t, st.prof === v)).join("") + sep + lbl("Curves") + btn("curve", "exact", "Exact", st.curve === "exact") + btn("curve", "smooth", "Smooth", st.curve === "smooth") : "") +
       (profile && mixed ? sep + lbl("x axis") + btn("scale", "clip", "Clipped", st.scale === "clip") + btn("scale", "log", "Log", st.scale === "log") : "");
   });
 }
@@ -1697,22 +1759,43 @@ function profileOf(c, prof) {
   const reach = LEVELS.map(p => { const i = Math.ceil(p / 100 * N - 1e-9) - 1; return N && i < reg.length ? reg[Math.max(i, 0)] : null; });
   return { N, reg, reach, atMost: r => N ? 100 * reg.filter(v => v <= r + 1e-9).length / N : null };
 }
+// Smooth version of the profile, for display only: a Gaussian-kernel estimate of the same cumulative share.
+// Scenarios with zero regret stay a jump at 0. Reflection at 0 and at the largest regret keeps the curve
+// rising from that jump to exactly the success rate, which it reaches at the largest regret.
+const normCdf = z => {  // Abramowitz and Stegun 26.2.17, error below 1e-7
+  const t = 1 / (1 + 0.2316419 * Math.abs(z)), q = Math.exp(-z * z / 2) / Math.sqrt(2 * Math.PI) * t * (0.319381530 + t * (-0.356563782 + t * (1.781477937 + t * (-1.821255978 + t * 1.330274429))));
+  return z > 0 ? 1 - q : q;
+};
+function smoothProfile(reg, N) {  // reg is sorted; null when there is too little spread to smooth
+  const pos = reg.filter(v => v > 1e-9), n = pos.length, zero = reg.length - n;
+  if (n < 5) return null;
+  const M = pos[n - 1], mean = pos.reduce((a, v) => a + v, 0) / n, sd = Math.sqrt(pos.reduce((a, v) => a + (v - mean) ** 2, 0) / (n - 1));
+  const iqr = (pos[Math.floor(0.75 * (n - 1))] - pos[Math.floor(0.25 * (n - 1))]) / 1.349, sigma = iqr > 0 ? Math.min(sd, iqr) : sd;
+  if (!(sigma > 1e-9)) return null;
+  const h = 0.8 * sigma * n ** (-1 / 3);  // half the normal-reference bandwidth, which flattens skewed or two-peaked regrets
+  return x => x >= M ? 100 * reg.length / N : x < 0 ? 0 :
+    100 * (zero + pos.reduce((a, v) => a + normCdf((x - v) / h) + normCdf((x + v) / h) - 1 + normCdf((x - 2 * M + v) / h), 0)) / N;
+}
 const reachText = v => v === null ? "not reached" : fmt(v, 2);
 const compareTitle = () => { const st = state.P, m = (ALL_MODELS.find(x => x.key === st.model) || {}).name, lam = k => `${LAM(OUT_INDEX[k])} ${OUTPUTS.find(o => o.key === k).name.toLowerCase()}`;
   return st.mode === "models" ? `Models at ${PI(st.rung)}, ${lam(st.output)}` : st.mode === "pi" ? `Information levels for ${m}, ${lam(st.output)}` : st.mode === "lam" ? `Outputs for ${m} at ${PI(st.rung)}` : "Custom selection"; };
 
 RENDER.P = function () {
   compareControls();
-  const { prof, scale } = state.P, curves = curveList().map(q => ({ ...q, pr: profileOf(q.c, prof) })), shown = curves.filter(q => q.shown);
+  const { prof, scale, curve } = state.P, curves = curveList().map(q => ({ ...q, pr: profileOf(q.c, prof) })), shown = curves.filter(q => q.shown);
   const top = a => Math.max(0.1, ...a.flatMap(q => q.pr.reg.slice(-1))), ratings = shown.filter(q => !q.isAlloc), mixed = ratings.length > 0 && ratings.length < shown.length;
   const log = mixed && scale === "log", FLOOR = 0.01, all = top(shown) * 1.03, xMax = mixed && !log ? top(ratings) * 1.03 : all;
   const traces = curves.map(q => {
-    const { N, reg, reach } = q.pr, x = [log ? FLOOR : Math.min(0, reg[0] ?? 0)], y = [0], r = [null];
-    reg.forEach((v, i) => { if (i + 1 < reg.length && reg[i + 1] === v) return; x.push(log ? Math.max(v, FLOOR) : v); y.push(100 * (i + 1) / N); r.push(v); });
+    const { N, reg, reach } = q.pr, x = [log ? FLOOR : Math.min(0, reg[0] ?? 0)], y = [0], r = [null], F = curve === "smooth" ? smoothProfile(reg, N) : null;
+    if (F) {  // 200 points up to the largest regret; the hover text still gives the exact share
+      const M = reg[reg.length - 1], lo = log ? FLOOR : 0;
+      for (let i = 0; i <= 200 && M > lo; i++) { const v = i === 200 ? M : log ? lo * (M / lo) ** (i / 200) : M * i / 200; x.push(v); y.push(F(v)); r.push(v); }
+    }
+    else reg.forEach((v, i) => { if (i + 1 < reg.length && reg[i + 1] === v) return; x.push(log ? Math.max(v, FLOOR) : v); y.push(100 * (i + 1) / N); r.push(v); });
     if (reg.length) { x.push(Math.max(all, xMax)); y.push(y[y.length - 1]); r.push(null); }
     const bad = unreliable(q.c), tail = `<br>` + LEVELS.map((p, i) => `${p}% at regret ${reachText(reach[i])}`).join("<br>") + `<br>${reg.length}/${N} scenarios succeeded${statusText(q.c)}`;
     return { type: "scatter", mode: "lines", x, y, name: q.full, meta: q.key, visible: q.shown ? true : "legendonly", opacity: bad ? 0.45 : 1,
-      line: { shape: "hv", color: q.color, dash: q.dash, width: isRef(q.c) ? 4.5 : bad ? 1.6 : 2.6 },
+      line: { shape: F ? "linear" : "hv", color: q.color, dash: q.dash, width: isRef(q.c) ? 4.5 : bad ? 1.6 : 2.6 },
       customdata: r.map(v => v === null ? "" : `<br>${Math.round(10 * q.pr.atMost(v)) / 10}% of scenarios have regret &#8804; ${fmt(v, 3)}`), hovertemplate: `<b>${q.full}</b>%{customdata}${tail}<extra></extra>` };
   });
   document.getElementById("lede-P").innerHTML = `${compareTitle()}. Each curve is the share of scenarios with regret at most <i>r</i>. Failed scenarios never enter, so a curve levels off at its success rate; further up and left is better.`;
@@ -1728,6 +1811,7 @@ RENDER.P = function () {
       `<td>${isRef(q.c) ? "<b>Reference</b>" : normalizable(q.c) ? `<button class="norm-btn" data-norm="${q.key}">Normalize</button>` : ""}</td></tr>`).join("") || `<tr><td colspan="7">No curve selected.</td></tr>`) + "</table>";
   const N = REF ? scenariosIn(prof) : prof === "all" ? nChunks * nStates : nChunks;
   document.getElementById("note-P").innerHTML = `The 99% line rests on about ${Math.max(1, Math.round(0.01 * N))} of ${N} scenarios, so it is noisy. Click a legend entry to hide or show a curve.` +
+    (curve === "smooth" ? " Smooth curves are a kernel estimate for display; the table and the hover text give the exact values." : "") +
     (log ? ` Log x axis in use: regret below ${FLOOR} is drawn at ${FLOOR}.` : mixed ? ` Clipped x axis in use: it ends at the largest regret of the rating outputs; LLM allocation goes up to ${fmt(top(shown.filter(q => q.isAlloc)), 1)}.` : "");
 };
 
@@ -1754,7 +1838,7 @@ RENDER.G = function () {
   document.getElementById("lede-G").innerHTML = `${compareTitle()}. Mean regret for each initial state of the clinicians, with 95% bootstrap intervals. The selection is shared with the regret profile.`;
   draw("plot-G", traces, layout);
   hookLegend("plot-G");
-  document.getElementById("note-G").innerHTML = `${CI_NOTE} Markers are shifted sideways so that the intervals do not overlap.${REF ? " Normalized: each mean uses only the scenarios in which the reference succeeded." : ""}`;
+  document.getElementById("note-G").innerHTML = `${CI_NOTE} Markers are shifted sideways so that the intervals do not overlap.${REF ? ` Normalized: each mean uses only the scenarios in which ${refText()} succeeded.` : ""}`;
 };
 
 // ------------------------------------------------------------------ view D: accuracy vs decision
@@ -1855,13 +1939,13 @@ RENDER.cov = function () {
 if (!UB && document.getElementById("bench-box")) document.getElementById("bench-box").style.display = "none";
 // ------------------------------------------------------------------ slide notes (counts derived from the data)
 function notes() {
-  const N = REF ? REF.S.size : nChunks * nStates, design = REF ? "those in which the normalization reference succeeded" : `${nChunks} mixtures × ${nStates} initial states`,
+  const N = REF ? REF.S.size : nChunks * nStates, design = REF ? `those in which ${REF.keys ? refText() : "the normalization reference"} succeeded` : `${nChunks} mixtures × ${nStates} initial states`,
     nOut = OUTPUTS.filter(o => o.key !== "allocation").length, nAllocLv = RUNGS.filter(r => r.k >= 5).length;
   const set = (id, html) => { const el = document.getElementById(id); if (el) el.innerHTML = html; };
   set("lede-A", `Mean decision regret ${SYM("<i>R</i>")} over the ${N} instances of each operating point (${design}). 0 = as good as the decision under the clinicians' assessments; lower is better.`);
   set("lede-B", `Each box is the spread of regret over the ${N} instances (${REF ? design : `${nChunks} mixtures ${SYM("<i>I</i> &#8712; &#8499;")} × ${nStates} initial states ${SYM("<i>&#920;<sub>J</sub></i> &#8712; &#119982;")}`}): a narrow box is robust, a wide one fragile. Line = median, dashed tick = mean; models run top to bottom in legend order. LLM allocation has its own axis. Pale, hollow boxes: unreliable, more than ${Math.round(100 * FAILURE_LIMIT)}% of scenarios failed.`);
   set("lede-C", `Regret at each information level ${PI(RUNGS[0].k)}–${PI(LAST)}, as boxes over the ${N} instances. <b>Models</b> compares models within each output; <b>Outputs</b> compares outputs within each model. ${CI_NOTE}`);
-  set("note-E", REF ? `<b>Normalized:</b> the bars count the feasible allocations among the ${N} scenarios in which the reference succeeded; regret uses the same scenarios. Hatched bars: more than ${Math.round(100 * FAILURE_LIMIT)}% of all planned allocations failed.` : `<b>Why ${N}?</b> At ${ALLOC_RUNGS.length > 1 ? "each of " : ""}${ALLOC_RUNGS.map(PI).join(" and ")}, every model makes one allocation per instance: ${nChunks} patient mixtures × ${nStates} initial states = <b>${N} allocations</b>. ` +
+  set("note-E", REF ? `<b>Normalized:</b> the bars count the feasible allocations among the ${N} scenarios in which ${refText()} succeeded; regret uses the same scenarios. Hatched bars: more than ${Math.round(100 * FAILURE_LIMIT)}% of all planned allocations failed.` : `<b>Why ${N}?</b> At ${ALLOC_RUNGS.length > 1 ? "each of " : ""}${ALLOC_RUNGS.map(PI).join(" and ")}, every model makes one allocation per instance: ${nChunks} patient mixtures × ${nStates} initial states = <b>${N} allocations</b>. ` +
     `The bars count the feasible ones (every patient assigned exactly once, within each clinician's capacity); regret is computed on those only. Hatched bars and pale boxes: more than ${Math.round(100 * FAILURE_LIMIT)}% of the scenarios failed.`);
   const nPatients = RANDOM_MIX ? nChunks * L.chunk_size : L.used.n, nRatingCfg = RUNGS.filter(r => r.k <= 4).length * nOut + RUNGS.filter(r => r.k >= 5).length * nOut * nStates;
   set("note-F", `<b>Why ${RUNGS.length * nOut * nStates * nChunks} OR pools per model?</b> ${RUNGS.length} information levels × ${nOut} rating outputs × ${nStates} initial states × ${nChunks} mixtures = <b>${RUNGS.length * nOut * nStates * nChunks}</b> pools, each solved once with ${NSEEDS} optimal solutions drawn. ` +
@@ -2017,10 +2101,10 @@ function renderSlide(slide) {
 }
 Reveal.initialize({ width: 1600, height: 900, margin: 0.04, hash: true, slideNumber: "c/t", transition: "fade", backgroundTransition: "none",
   controls: true, progress: true, center: false, navigationMode: "linear" });
-Reveal.on("ready", e => renderSlide(e.currentSlide));
-Reveal.on("slidechanged", e => renderSlide(e.currentSlide));
+Reveal.on("ready", e => { renderSlide(e.currentSlide); togglePanel(false); });
+Reveal.on("slidechanged", e => { renderSlide(e.currentSlide); togglePanel(false); });
 window.DECK = { stats: (k, prof) => stats(D.cells.find(c => cellKey(c) === k), prof), agree: (k, prof, conf) => agreeOf(D.cells.find(c => cellKey(c) === k), prof, conf), profile: (k, prof) => profileOf(D.cells.find(c => cellKey(c) === k), prof || "all"),
-  normalize: setReference, cells: () => D.cells.map(c => ({ key: cellKey(c), ok: okCount(c), planned: plannedOf(c), unreliable: unreliable(c), normalizable: normalizable(c) })), recompute: (k, prof, conf) => { const c = D.cells.find(x => cellKey(x) === k); return { ...meanStats(rowsOf(c, prof)), ...(c.agg ? agreeStats(c, prof, conf) : {}) }; } };
+  normalize: setReference, normalizeCommon: setCommon, cells: () => D.cells.map(c => ({ key: cellKey(c), ok: okCount(c), planned: plannedOf(c), unreliable: unreliable(c), normalizable: normalizable(c) })), recompute: (k, prof, conf) => { const c = D.cells.find(x => cellKey(x) === k); return { ...meanStats(rowsOf(c, prof)), ...(c.agg ? agreeStats(c, prof, conf) : {}) }; } };
 })();
 </script>
 </body>
