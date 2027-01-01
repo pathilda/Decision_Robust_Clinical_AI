@@ -4,7 +4,7 @@ Two steps, so that only aggregates leave the cluster:
 
 1. ``collect`` (on the cluster, repository root): reads the clinician labels, the labelled
    chunks, the rating / candidate outputs and dr.evaluate's tables, and writes a small JSON
-   of aggregates only (counts, means, CIs; no client IDs, no text from notes).
+   of aggregates only (counts, sums, means, CIs; no client IDs, no text from notes).
 
        python build_labelled_deck.py collect \
            --labels-file /home/pathilda/Anonymization/Labeled_Sample.xlsx \
@@ -58,22 +58,82 @@ MODEL_NAMES = {
     "gemma3-4b": ("Gemma 3 4B", "G3-4B"),
     "medgemma-1.5-4b": ("MedGemma 1.5 4B", "MG1.5-4B"),
 }
-# Two-sided 95% t quantiles by degrees of freedom; 1.96 beyond the table.
-T95 = {1: 12.706, 2: 4.303, 3: 3.182, 4: 2.776, 5: 2.571, 6: 2.447, 7: 2.365, 8: 2.306,
-       9: 2.262, 10: 2.228, 11: 2.201, 12: 2.179, 13: 2.160, 14: 2.145, 15: 2.131, 16: 2.120,
-       17: 2.110, 18: 2.101, 19: 2.093, 20: 2.086, 25: 2.060, 30: 2.042}
+# Cluster bootstrap over chunks (the template's browser code uses the same generator, so that
+# intervals recomputed there are drawn from the same resampled chunks).
+BOOT_DRAWS, BOOT_SEED = 2000, 20260101
 
 
-def mean_ci(values):
-    """Mean and 95% t half-width over independent units (None when undefined)."""
-    v = [float(x) for x in values if x is not None and not math.isnan(float(x))]
-    if not v:
-        return None, None, 0
-    m = statistics.fmean(v)
-    if len(v) < 2:
-        return m, None, 1
-    t = T95.get(len(v) - 1) or next((T95[k] for k in sorted(T95) if k >= len(v) - 1), 1.96)
-    return m, t * statistics.stdev(v) / len(v) ** 0.5, len(v)
+def mulberry32(seed):
+    """Small seeded generator of uniforms in [0, 1); identical to the one in template.html."""
+    state = seed & 0xFFFFFFFF
+    mask = 0xFFFFFFFF
+    while True:
+        state = (state + 0x6D2B79F5) & mask
+        t = ((state ^ (state >> 15)) * (state | 1)) & mask
+        t = ((t + (((t ^ (t >> 7)) * (t | 61)) & mask)) & mask) ^ t
+        yield ((t ^ (t >> 14)) & mask) / 4294967296
+
+
+class Bootstrap:
+    """95% percentile intervals; the same resampled chunks are used for every cell and metric."""
+
+    def __init__(self, chunk_ids, draws=BOOT_DRAWS, seed=BOOT_SEED):
+        import numpy as np
+
+        self.np, self.index = np, {c: i for i, c in enumerate(chunk_ids)}
+        uniform, k = mulberry32(seed), len(chunk_ids)
+        self.weights = np.zeros((draws, k))
+        for b in range(draws):
+            for _ in range(k):
+                self.weights[b, int(next(uniform) * k)] += 1
+
+    def interval(self, values):
+        values = values[self.np.isfinite(values)]
+        return [float(v) for v in self.np.percentile(values, [2.5, 97.5])] if len(values) else None
+
+    def mean(self, rows):
+        """rows: (chunk_id, value) per successful scenario; total / number in each draw."""
+        np = self.np
+        sums = np.zeros((len(self.index), 2))
+        for chunk, value in rows:
+            sums[self.index[chunk]] += (value, 1)
+        total = self.weights @ sums
+        with np.errstate(all="ignore"):
+            return self.interval(np.where(total[:, 1] > 0, total[:, 0] / total[:, 1], np.nan))
+
+    def agreement(self, parts, n_classes):
+        """parts: (chunk_id, sums, table) per stored group; sums and tables are added per draw."""
+        np = self.np
+        sums = np.zeros((len(self.index), 6))
+        tables = np.zeros((len(self.index), n_classes ** 2))
+        for chunk, six, table in parts:
+            sums[self.index[chunk]] += six
+            for cell, count in table.items():
+                tables[self.index[chunk], cell] += count
+        return {"icc_ci": self.interval(icc_from_sums(np, self.weights @ sums)),
+                "qwk_ci": self.interval(qwk_from_tables(np, self.weights @ tables, n_classes)),
+                "icc": finite(icc_from_sums(np, sums.sum(axis=0, keepdims=True))[0])}
+
+
+def finite(value):
+    return float(value) if math.isfinite(value) else None
+
+
+def icc_from_sums(np, s):
+    """Consistency ICC(3,1) = 2 cov(x, y) / (var x + var y) from n, Sx, Sy, Sxx, Syy, Sxy."""
+    n, x, y, xx, yy, xy = s.T
+    spread = (n * xx - x * x) + (n * yy - y * y)
+    with np.errstate(all="ignore"):
+        return np.where(spread > 1e-9 * np.maximum(n * n, 1), 2 * (n * xy - x * y) / spread, np.nan)
+
+
+def qwk_from_tables(np, t, k):
+    t = t.reshape(-1, k, k)
+    i, j = np.indices((k, k))
+    penalty, n = (i - j) ** 2, t.sum(axis=(1, 2))
+    expected = np.einsum("bi,bj,ij->b", t.sum(axis=2), t.sum(axis=1), penalty)
+    with np.errstate(all="ignore"):
+        return np.where(expected > 0, 1 - n * (t * penalty).sum(axis=(1, 2)) / expected, np.nan)
 
 
 def confidence_name(value):
@@ -203,6 +263,17 @@ def collect(args):
         value = float(record["value"])
         return min(ids, key=lambda k: (abs(scores[k] - value), k))
 
+    def llm_score(record, output):
+        """The LLM's rating on the class score scale, used by the ICC (never rounded to a class)."""
+        if output == "label":
+            return float(scores[int(record["value"])])
+        if output == "distribution":
+            p = {k: float(record["probabilities"][str(k)]) for k in ids}
+            return sum(p[k] * scores[k] for k in ids) / sum(p.values())
+        return float(record["value"])
+
+    boot = Bootstrap(chunk_ids)
+
     def unit_means(part):
         if part.empty:
             return part
@@ -210,12 +281,14 @@ def collect(args):
             [c for c in ("proxy_regret", "exact_assignment_pct", "n_distinct") if c in part]].mean()
 
     def or_stats(units):
-        """Mean and 95% CI over (chunk, profile) units."""
+        """Mean and 95% bootstrap interval over the successful (chunk, profile) scenarios."""
         out = {"n_units": len(units)}
         if units.empty:
             return out
-        out["regret_mean"], out["regret_ci"], _ = mean_ci(units["proxy_regret"])
-        out["assign_mean"], out["assign_ci"], _ = mean_ci(units["exact_assignment_pct"])
+        unit_chunks = [normalize_id(c) for c in units["chunk_id"]]
+        for name, column in (("regret", "proxy_regret"), ("assign", "exact_assignment_pct")):
+            out[f"{name}_mean"] = float(units[column].mean())
+            out[f"{name}_ci"] = boot.mean(zip(unit_chunks, units[column]))
         if "n_distinct" in units:
             out["distinct_mean"] = float(units["n_distinct"].mean())
         return out
@@ -228,9 +301,26 @@ def collect(args):
                 "qwk": None if qwk is None or math.isnan(float(qwk)) else float(qwk),
                 "mae": statistics.fmean(abs(a - b) for a, b in pairs)}
 
-    def by_conf(items):
+    def by_conf(items, groups):
         """Accuracy within each clinician-confidence level; items are (pair, confidence)."""
-        return {c: accuracy([p for p, cc in items if cc == c]) for c in conf_order}
+        return {c: {**accuracy([p for p, cc in items if cc == c]),
+                    **agreement_stats({g: v for g, v in groups.items() if g[2] == c})}
+                for c in conf_order}
+
+    def agreement_stats(groups):
+        """ICC and the intervals of ICC and QWK from the stored sums and confusion tables."""
+        if not groups:
+            return {}
+        return boot.agreement([(chunk, six, table) for (chunk, _, _), (six, table) in groups.items()],
+                              len(ids))
+
+    def compact(groups):
+        """[chunk, profile (-1: none), confidence, n, Sx, Sy, Sxx, Syy, Sxy, [table cell, count, ...]]
+        with indices instead of names; x = clinician, y = LLM; table cell = 5 * LLM + clinician."""
+        return [[boot.index[chunk], -1 if profile is None else PROFILE_IDS.index(profile),
+                 conf_order.index(conf), int(six[0]), *(round(v, 6) for v in six[1:]),
+                 [v for item in sorted(table.items()) for v in item]]
+                for (chunk, profile, conf), (six, table) in groups.items()]
 
     def unit_rows(units, chunk_pairs=None, rung=None):
         """One row per (chunk, profile) instance: the values the box plots are drawn from."""
@@ -267,6 +357,7 @@ def collect(args):
         for rung in rungs:
             for output in RATING_OUTPUTS:
                 pairs, chunk_pairs, conf_pairs, failed, total = {}, {}, {}, 0, 0
+                groups = {}  # (chunk, profile, confidence) -> ([n, Sx, Sy, Sxx, Syy, Sxy], table)
                 for profile in [None] if rung <= 4 else kept_profiles(output):
                     path = ws.rating(model, rung, output, profile)
                     if not path.is_file():
@@ -287,20 +378,35 @@ def collect(args):
                             conf_pairs.setdefault(profile, []).append(
                                 (pair, conf_of.get(record["client_id"], "Missing")))
                             chunk_pairs.setdefault((profile, chunk), []).append(pair)
+                            x, y = float(scores[pair[1]]), llm_score(record, output)
+                            six, counts = groups.setdefault(
+                                (chunk, profile, conf_of.get(record["client_id"], "Missing")),
+                                ([0.0] * 6, Counter()))
+                            for i, v in enumerate((1, x, y, x * x, y * y, x * y)):
+                                six[i] += v
+                            counts[ids.index(pair[0]) * len(ids) + ids.index(pair[1])] += 1
                 all_pairs = [x for v in pairs.values() for x in v]
                 part = orr[(orr.model == model) & (orr.rung == rung) & (orr.output == output)] \
                     if not orr.empty else orr
                 units = unit_means(part)
                 cell = {"model": model, "rung": rung, "output": output,
                         "n_ratings": total, "n_failed": failed,
-                        **accuracy(all_pairs), **or_stats(units),
+                        **accuracy(all_pairs), **agreement_stats(groups), **or_stats(units),
+                        "agg": compact(groups),
                         "n_expected": len(chunk_ids) * len(kept_profiles(output)),
                         "units": unit_rows(units, chunk_pairs, rung),
-                        "by_conf": by_conf([x for v in conf_pairs.values() for x in v])}
+                        "by_conf": by_conf([x for v in conf_pairs.values() for x in v], groups)}
+
+                def profile_agreement(p):
+                    part = {g: v for g, v in groups.items() if g[1] == p}
+                    return {**accuracy(pairs.get(p, [])), **agreement_stats(part),
+                            "by_conf": by_conf(conf_pairs.get(p, []), part)}
+
+                # Levels 1-4: the ratings do not depend on the initial caseload.
+                shared = profile_agreement(None) if rung <= 4 else None
                 cell["by_profile"] = {
                     p: {**or_stats(profile_part(units, p)),
-                        **accuracy(pairs.get(None if rung <= 4 else p, [])),
-                        "by_conf": by_conf(conf_pairs.get(None if rung <= 4 else p, [])),
+                        **(shared or profile_agreement(p)),
                         "n_expected": len(chunk_ids)}
                     for p in kept_profiles(output)}
                 statuses = Counter()
@@ -356,6 +462,7 @@ def collect(args):
         "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
         "benchmark": args.benchmark_name,
         "rungs": rungs,
+        "bootstrap": {"draws": BOOT_DRAWS, "seed": BOOT_SEED, "chunks": chunk_ids},
         "sampling": meta.get("kind"),
         "models": [{"key": m, "name": MODEL_NAMES.get(m, (m, m))[0],
                     "short": MODEL_NAMES.get(m, (m, m))[1],
@@ -376,7 +483,7 @@ def collect(args):
         "failures": failures,
     }
     args.out.parent.mkdir(parents=True, exist_ok=True)
-    args.out.write_text(json.dumps(data, indent=1), encoding="utf-8")
+    args.out.write_text(json.dumps(data, separators=(",", ":")), encoding="utf-8")
     print(f"wrote {args.out} ({len(cells)} cells, labels n={labels['all']['n']}, "
           f"used n={labels['used']['n']})")
     return 0

@@ -231,6 +231,25 @@ html, body { background: var(--bg); }
 .takeaways { background: var(--accent-soft); border-left: 5px solid var(--accent); border-radius: 0 10px 10px 0; padding: 8px 16px; margin-top: 6px; font-size: 18px; line-height: 1.38; }
 .takeaways b.tt { color: var(--accent); text-transform: uppercase; letter-spacing: .05em; font-size: 14px; display: block; margin-bottom: 2px; }
 .takeaways ul { margin: 0 0 0 1.1em; } .takeaways li { margin: 0 0 2px; }
+/* reliability, normalization, curve comparison */
+.key { display: inline-block; width: 26px; height: 13px; vertical-align: -1px; margin-right: 5px; border: 1px solid #b9b7af; }
+.key.hatch { background: repeating-linear-gradient(135deg, #e6e5e0 0 3px, #a9a69d 3px 4.5px); }
+.key.ref { background: white; border: 3px solid var(--ink); box-sizing: border-box; }
+.grp { display: contents; }
+.ctl select { font: 600 15px "Segoe UI", sans-serif; border: 1px solid #bacde5; border-radius: 8px; padding: 4px 8px; background: white; color: var(--accent); }
+.ctl button:disabled { opacity: .35; cursor: default; }
+.norm-btn { font: 600 13px "Segoe UI", sans-serif; border: 1px solid #bacde5; border-radius: 6px; padding: 1px 8px; background: white; color: var(--accent); cursor: pointer; }
+.norm-banner { position: fixed; top: 10px; right: 14px; z-index: 60; display: none; align-items: center; gap: 12px; background: var(--ink, #24334a); color: white; border-radius: 10px; padding: 7px 14px; font: 600 15px "Segoe UI", sans-serif; box-shadow: 0 3px 12px #1b468144; white-space: nowrap; }
+.synthetic-banner ~ .norm-banner { top: 50px; }
+.norm-banner button { font: 700 14px "Segoe UI", sans-serif; border: 0; border-radius: 7px; padding: 4px 12px; background: white; color: #24334a; cursor: pointer; }
+.ptable-wrap { max-height: 208px; overflow-y: auto; margin-top: 4px; }
+.reveal table.ptable { width: 100%; border-collapse: collapse; font-size: 15px; margin: 0; }
+.reveal table.ptable th, .reveal table.ptable td { padding: 2px 10px; border-bottom: 1px solid #e6edf6; text-align: right; line-height: 1.35; }
+.reveal table.ptable th { position: sticky; top: 0; background: var(--bg); color: var(--ink-2); font-size: 13px; }
+.reveal table.ptable th:first-child, .reveal table.ptable td:first-child { text-align: left; }
+.ptable .muted { color: var(--muted); }
+.chip-x { display: inline-flex; gap: 6px; align-items: center; font-size: 14px; border: 1px solid var(--line); border-radius: 999px; background: white; padding: 1px 4px 1px 10px; }
+.chip-x button { padding: 0 6px; border: 0; }
 .reveal .slide-number { background: transparent; color: var(--ink-2); font-size: 15px; }
 .reveal .progress { color: var(--accent); }
 </style>
@@ -539,7 +558,7 @@ html, body { background: var(--bg); }
   <h2><span class="kicker">Results · accuracy</span>Do the assessments agree with the clinicians?</h2>
   <p class="lede" id="lede-Q"></p>
   <div class="ctl" data-for="Q"></div>
-  <div class="plot" id="plot-Q" style="height:470px"></div>
+  <div class="plot" id="plot-Q" style="height:470px" data-tall="570"></div>
   <div class="takeaways"><b class="tt">Takeaways</b><ul>
     <li><strong>Large models agree more with the clinicians</strong>, and more information helps them: mean QWK rises from 0.21–0.23 at &#960;<sub>1</sub>–&#960;<sub>3</sub> to 0.38 at &#960;<sub>4</sub>. The cohort (&#960;<sub>4</sub>) is the peak; adding the clinicians (&#960;<sub>5</sub>) and the model (&#960;<sub>6</sub>) does not help further.</li>
     <li><strong>Small models gain little or nothing from more information</strong> (mean QWK 0.12 at &#960;<sub>1</sub>, 0.09 at &#960;<sub>6</sub>). Qwen3.5 4B is the exception and follows the large-model pattern.</li></ul></div>
@@ -551,7 +570,7 @@ html, body { background: var(--bg); }
   <h2><span class="kicker">Results · performance</span>Which operating points lead to good decisions?</h2>
   <p class="lede" id="lede-A"></p>
   <div class="ctl" data-for="A"></div>
-  <div class="plot" id="plot-A" style="height:505px"></div>
+  <div class="plot" id="plot-A" style="height:505px" data-tall="610"></div>
   <div class="takeaways"><b class="tt">Takeaways</b><ul>
     <li><strong>Larger models tend to lead to better decisions</strong> (lowest regret 0.71 for Qwen3.5 27B and MedGemma 27B), <strong>but size is not decisive:</strong> Qwen3.5 4B (best 0.79) comes close to them and on average matches Mistral Small 24B.</li>
     <li><strong>As decision-makers (&#955;<sub>4</sub>), small models often fail to produce a feasible allocation:</strong> none for Gemma 3 4B and MedGemma 4B, 3–4 of 24 for Qwen3.5 0.8B, 7–11 of 24 for MedGemma 1.5 4B.</li></ul></div>
@@ -577,10 +596,29 @@ html, body { background: var(--bg); }
   <div class="plot" id="plot-C" style="height:650px"></div>
 </section>
 
+<!-- 13b. Regret profile -->
+<section>
+  <h2><span class="kicker">Results · robustness</span>Regret profile: how often is the decision good enough?</h2>
+  <p class="lede" id="lede-P"></p>
+  <div class="ctl" data-cmp="P"></div>
+  <div class="plot" id="plot-P" style="height:430px"></div>
+  <div class="ptable-wrap" id="table-P"></div>
+  <p class="note" id="note-P" style="margin-top:4px"></p>
+</section>
+
+<!-- 13c. Mean regret by setting -->
+<section>
+  <h2><span class="kicker">Results · robustness</span>By setting: does regret depend on the initial caseload?</h2>
+  <p class="lede" id="lede-G"></p>
+  <div class="ctl" data-cmp="G"></div>
+  <div class="plot" id="plot-G" style="height:560px"></div>
+  <p class="note" id="note-G"></p>
+</section>
+
 <!-- 14. Results D -->
 <section>
   <h2><span class="kicker">Results · accuracy and performance</span>Does class accuracy translate into better decisions?</h2>
-  <p class="lede">Each marker is one operating point (number = information level &#960;<sub>k</sub>). Colour = model, shape = output. Click a legend entry to hide or show it.</p>
+  <p class="lede" id="lede-D">Each marker is one operating point (number = information level &#960;<sub>k</sub>). Colour = model, shape = output. Click a legend entry to hide or show it.</p>
   <div class="ctl" data-for="D"></div>
   <div class="plot" id="plot-D" style="height:560px"></div>
   <div class="takeaways"><b class="tt">Takeaways</b><ul>
@@ -628,6 +666,7 @@ html, body { background: var(--bg); }
 
 </div></div>
 
+<div class="norm-banner" id="norm-banner"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/reveal.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/plotly.js-dist-min@2.35.2/plotly.min.js"></script>
 <script>window.DECK_DATA = /*__DECK_DATA__*/null;</script>
@@ -718,8 +757,10 @@ const METRICS = {
             desc: "clients sent to the same clinician as the clinician-optimal reference" },
   exact: { label: "Class agreement (%)", short: "Class agreement %", better: 1, d: 1, unit: "%", get: c => c.exact_pct, ci: () => null, zero: true,
            desc: "LLM class equals the clinician class", ratingOnly: true },
-  qwk: { label: "QWK vs. clinicians", short: "QWK", better: 1, d: 3, unit: "", get: c => c.qwk, ci: () => null,
+  qwk: { label: "QWK vs. clinicians", short: "QWK", better: 1, d: 3, unit: "", get: c => c.qwk, ci: c => c.qwk_ci,
          desc: "quadratic-weighted kappa between LLM and clinician classes", ratingOnly: true },
+  icc: { label: "Consistency ICC vs. clinicians", short: "ICC", better: 1, d: 3, unit: "", get: c => c.icc, ci: c => c.icc_ci,
+         desc: "1 = same differences between clients as the clinicians. Not affected by a constant shift.", ratingOnly: true },
   mae: { label: "Mean class error", short: "Class error", better: -1, d: 2, unit: "", get: c => c.mae, ci: () => null, zero: true,
          desc: "mean |LLM class − clinician class|", ratingOnly: true },
   distinct: { label: "Distinct optimal allocations (of " + D.optimization.n_seeds + " seeds)", short: "Distinct allocations", better: 0, d: 1, unit: "",
@@ -750,15 +791,16 @@ const RENDER = {};
 function buildControls(key, groups) {
   const box = document.querySelector(`.ctl[data-for="${key}"]`);
   if (state[key].set !== undefined && MODEL_SETS.length > 1) groups = [{ label: "Models", k: "set", options: SET_OPTIONS }, ...groups];
-  box.innerHTML = groups.map((g, i) => (i ? '<span class="sep"></span>' : "") + `<span class="lbl">${g.label}</span>` +
-    g.options.map(([v, t]) => `<button data-k="${g.k}" data-v="${v}" aria-pressed="${state[key][g.k] === v}">${t}</button>`).join("")).join("");
+  box.innerHTML = groups.map((g, i) => `<span class="grp" data-grp="${g.k}">` + (i ? '<span class="sep"></span>' : "") + `<span class="lbl">${g.label}</span>` +
+    g.options.map(([v, t]) => `<button data-k="${g.k}" data-v="${v}" aria-pressed="${state[key][g.k] === v}">${t}</button>`).join("") + "</span>").join("");
 }
+const showControl = (key, k, on) => { const g = document.querySelector(`.ctl[data-for="${key}"] .grp[data-grp="${k}"]`); if (g) g.style.display = on ? "" : "none"; };
 document.addEventListener("click", e => {
   const b = e.target.closest(".ctl button"); if (!b) return;
-  const key = b.parentElement.dataset.for; if (!key) return;
+  const box = b.closest(".ctl"), key = box.dataset.for; if (!key) return;
   if (b.dataset.k === "set") { applySet(b.dataset.v); return; }
   state[key][b.dataset.k] = b.dataset.v;
-  b.parentElement.querySelectorAll(`button[data-k="${b.dataset.k}"]`).forEach(x => x.setAttribute("aria-pressed", x === b));
+  box.querySelectorAll(`button[data-k="${b.dataset.k}"]`).forEach(x => x.setAttribute("aria-pressed", x === b));
   RENDER[key === "labels" ? "labels" : key]();
 });
 const metricOptions = keys => keys.map(k => [k, METRICS[k].short]);
@@ -770,7 +812,7 @@ function applySet(v) {
   if (typeof FAIL !== "undefined") FAIL_MODELS = MODELS.filter(m => FAIL[m.key]);
   Object.values(state).forEach(x => { if (x.set !== undefined) x.set = st.k; });
   document.querySelectorAll('.ctl button[data-k="set"]').forEach(x => x.setAttribute("aria-pressed", x.dataset.v === st.k));
-  ["Q", "A", "B", "C", "D", "E", "cov", "F"].forEach(k => { if (done.has(k) && RENDER[k]) { try { RENDER[k](); } catch (err) { console.error(k, err); } } });
+  ["Q", "A", "B", "C", "P", "G", "D", "E", "cov", "F"].forEach(k => { if (done.has(k) && RENDER[k]) { try { RENDER[k](); } catch (err) { console.error(k, err); } } });
 }
 
 // ------------------------------------------------------------------ hover panels
@@ -842,7 +884,10 @@ const reused = Object.keys(L.usage || {}).some(k => Number(k) > 1);
 const nStates = Object.keys(D.profiles).length;
 const RANDOM_MIX = D.sampling === "labelled_random_with_replacement";  // dr.pool; otherwise class-stratified
 // The written takeaways describe the 8-mixture pilot; drop them for any other data.
-if (nChunks !== 8) document.querySelectorAll(".takeaways").forEach(el => el.remove());
+if (nChunks !== 8) {
+  document.querySelectorAll(".takeaways").forEach(el => el.remove());
+  document.querySelectorAll(".plot[data-tall]").forEach(el => { el.style.height = el.dataset.tall + "px"; });
+}
 document.getElementById("kpis").innerHTML = [
   [L.all.n, "patients labelled by SLP clinicians (class + confidence)"],
   [L.n_icf_all, `with an ICF profile from all ${MODELS.length} models`],
@@ -992,12 +1037,139 @@ const BENCH_NAME = "Equal-complexity benchmark";
 const BENCH_COLOR = "#5f5e5a";
 const ALLOC_SEQ = [[0, "#fff6e0"], [0.3, "#fbd78a"], [0.65, "#e9a21a"], [1, "#8f5600"]];
 const rungLabel = r => `π<sub>${r}</sub> · ${ALL_RUNGS[r - 1].name}`;
-function stats(c, prof) {
+function rawStats(c, prof) {
   if (!c) return null;
   if (!prof || prof === "all") return c;
   const b = (c.by_profile || {})[prof];
   return b ? { model: c.model, rung: c.rung, output: c.output, ...b } : null;
 }
+
+// ---- reliability. A scenario is one mixture x one initial state; it succeeded if it has a finite regret.
+// Rating cells list failed scenarios in `units` (without regret), allocation cells do not: always divide by n_expected.
+const FAILURE_LIMIT = 0.20;  // more than this share of failed scenarios = unreliable cell
+const cellKey = c => `${c.model}|${c.rung}|${c.output}`;
+const scenarioKey = u => `${u.chunk}|${u.profile}`;
+const okUnits = c => (c && c.units || []).filter(u => Number.isFinite(u.regret));
+const plannedOf = c => c.n_expected || nChunks * nStates;
+const OK_COUNT = new Map(D.cells.map(c => [cellKey(c), okUnits(c).length]));
+const okCount = c => OK_COUNT.get(cellKey(c));
+const failedOf = c => plannedOf(c) - okCount(c);
+const unreliable = c => !!c && failedOf(c) > FAILURE_LIMIT * plannedOf(c) + 1e-9;
+const normalizable = c => !!c && failedOf(c) > 0 && !unreliable(c);
+const okText = c => `${okCount(c)}/${plannedOf(c)}`;
+const UNRELIABLE_LEGEND = `Hollow, dashed = unreliable (more than ${Math.round(100 * FAILURE_LIMIT)}% of scenarios failed)`;
+const HATCH_KEY = `<span class="key hatch"></span>Hatched = more than ${Math.round(100 * FAILURE_LIMIT)}% of scenarios failed`;
+const CI_NOTE = "95% bootstrap intervals over groups of clients. All groups are drawn from the same set of clients.";
+
+// ---- cluster bootstrap over mixtures; same generator, seed and percentile rule as build_labelled_deck.py
+const BOOT = D.bootstrap || { draws: 2000, seed: 20260101, chunks: Object.keys(L.chunks) };
+const CHUNK_INDEX = new Map(BOOT.chunks.map((c, i) => [c, i])), K = BOOT.chunks.length;
+let WEIGHTS = null;
+function bootWeights() {
+  if (WEIGHTS) return WEIGHTS;
+  let a = BOOT.seed >>> 0;
+  const next = () => { a = (a + 0x6D2B79F5) >>> 0; let t = Math.imul(a ^ (a >>> 15), a | 1); t = (t + Math.imul(t ^ (t >>> 7), t | 61)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  WEIGHTS = new Uint8Array(BOOT.draws * K);
+  for (let b = 0; b < BOOT.draws; b++) for (let i = 0; i < K; i++) WEIGHTS[b * K + Math.floor(next() * K)]++;
+  return WEIGHTS;
+}
+// per: K x width sums per mixture; f: summed row -> value or null (draw skipped).
+function bootInterval(per, width, f) {
+  const W = bootWeights(), sum = new Float64Array(width), vals = [];
+  for (let b = 0; b < BOOT.draws; b++) {
+    sum.fill(0);
+    for (let k = 0; k < K; k++) { const w = W[b * K + k]; if (w) for (let j = 0; j < width; j++) sum[j] += w * per[k * width + j]; }
+    const v = f(sum); if (v !== null && Number.isFinite(v)) vals.push(v);
+  }
+  if (!vals.length) return null;
+  vals.sort((x, y) => x - y);
+  return [0.025, 0.975].map(q => { const h = q * (vals.length - 1), i = Math.floor(h); return vals[i] + (h - i) * ((vals[i + 1] ?? vals[i]) - vals[i]); });
+}
+const meanOf = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
+function meanInterval(rows, key) {
+  const per = new Float64Array(K * 2);
+  rows.forEach(u => { const i = CHUNK_INDEX.get(u.chunk) * 2; per[i] += u[key]; per[i + 1] += 1; });
+  return bootInterval(per, 2, s => s[1] ? s[0] / s[1] : null);
+}
+
+// ---- agreement from the stored sums: n, Sx, Sy, Sxx, Syy, Sxy, LLM class counts (5), clinician class counts (5), penalty, diagonal, |error|
+const NC = D.classes.length, AW = 6 + 2 * NC + 3;
+function addGroup(per, at, g) {
+  for (let j = 0; j < 6; j++) per[at + j] += g[3 + j];
+  for (let q = 0; q < g[9].length; q += 2) {
+    const i = Math.floor(g[9][q] / NC), j = g[9][q] % NC, n = g[9][q + 1];
+    per[at + 6 + i] += n; per[at + 6 + NC + j] += n;
+    per[at + 6 + 2 * NC] += n * (i - j) ** 2; if (i === j) per[at + 7 + 2 * NC] += n; per[at + 8 + 2 * NC] += n * Math.abs(i - j);
+  }
+}
+function iccOf(s) {
+  const n = s[0], spread = (n * s[3] - s[1] * s[1]) + (n * s[4] - s[2] * s[2]);
+  return spread > 1e-9 * Math.max(n * n, 1) ? 2 * (n * s[5] - s[1] * s[2]) / spread : null;
+}
+function qwkOf(s) {
+  let e = 0; for (let i = 0; i < NC; i++) for (let j = 0; j < NC; j++) e += s[6 + i] * s[6 + NC + j] * (i - j) ** 2;
+  return e > 0 ? 1 - s[0] * s[6 + 2 * NC] / e : null;
+}
+const AGREE = { icc: iccOf, qwk: qwkOf, exact_pct: s => s[0] ? 100 * s[7 + 2 * NC] / s[0] : null, mae: s => s[0] ? s[8 + 2 * NC] / s[0] : null };
+// Stored groups [mixture, state (-1: ratings do not depend on it), confidence, ...] in the current selection.
+function groupsOf(c, prof, conf) {
+  const own = !REF || cellKey(c) === REF.key;
+  return (c.agg || []).filter(g => (!conf || conf === "all" || L.conf_order[g[2]] === conf) &&
+    (g[1] < 0 ? own || REF.chunks.has(g[0]) : (!prof || prof === "all" || PROFILES[g[1]] === prof) && (own || REF.S.has(`${BOOT.chunks[g[0]]}|${PROFILES[g[1]]}`))));
+}
+function agreeStats(c, prof, conf) {
+  const per = new Float64Array(K * AW), tot = new Float64Array(AW);
+  groupsOf(c, prof, conf).forEach(g => { addGroup(per, g[0] * AW, g); addGroup(tot, 0, g); });
+  const lazy = f => { let v; return () => v === undefined ? (v = bootInterval(per, AW, f)) : v; }, ic = lazy(iccOf), qc = lazy(qwkOf);
+  return { n_pairs: tot[0], icc: iccOf(tot), qwk: qwkOf(tot), exact_pct: AGREE.exact_pct(tot), mae: AGREE.mae(tot), get icc_ci() { return ic(); }, get qwk_ci() { return qc(); } };
+}
+
+// ---- normalization: REF is the reference cell; S = the scenarios in which it succeeded
+let REF = null;
+const CACHE = new Map();
+const cached = (k, f) => { if (!CACHE.has(k)) CACHE.set(k, f()); return CACHE.get(k); };
+const scenariosIn = prof => !REF ? null : (!prof || prof === "all") ? REF.S.size : [...REF.S].filter(k => k.endsWith("|" + prof)).length;
+const rowsOf = (c, prof) => okUnits(c).filter(u => (!prof || prof === "all" || u.profile === prof) && (!REF || REF.S.has(scenarioKey(u))));
+function meanStats(rows) {
+  const lazy = key => { let v; return () => v === undefined ? (v = rows.length ? meanInterval(rows, key) : null) : v; }, rc = lazy("regret"), ac = lazy("assign");
+  return { regret_mean: meanOf(rows.map(u => u.regret)), assign_mean: meanOf(rows.map(u => u.assign)), distinct_mean: rows.length && rows[0].distinct !== undefined ? meanOf(rows.map(u => u.distinct)) : null,
+    n_units: rows.length, n_feasible: rows.length, get regret_ci() { return rc(); }, get assign_ci() { return ac(); } };
+}
+// Every number on the results slides comes from here, so normalization changes all of them together.
+function stats(c, prof) {
+  const base = rawStats(c, prof);
+  if (!base || !REF) return base;
+  const head = { model: c.model, rung: c.rung, output: c.output, n_expected: scenariosIn(prof) };
+  return cached(`s|${cellKey(c)}|${prof || "all"}`, () => cellKey(c) === REF.key ? { ...base, ...head, n_parsed: undefined }
+    : Object.defineProperties(head, { ...Object.getOwnPropertyDescriptors(meanStats(rowsOf(c, prof))),
+        ...(c.output === "allocation" ? {} : Object.getOwnPropertyDescriptors(agreeStats(c, prof, "all"))) }));
+}
+function agreeOf(c, prof, conf) {  // agreement within one clinician-confidence level
+  if (!conf || conf === "all") return stats(c, prof);
+  const base = rawStats(c, prof);
+  if (!base) return null;
+  if (!REF || cellKey(c) === REF.key) return (base.by_conf || {})[conf] || null;
+  return cached(`a|${cellKey(c)}|${prof}|${conf}`, () => agreeStats(c, prof, conf));
+}
+const isRef = c => !!REF && !!c && cellKey(c) === REF.key;
+function setReference(key) {
+  const c = key && D.cells.find(x => cellKey(x) === key);
+  REF = null;
+  if (c) { const S = new Set(okUnits(c).map(scenarioKey)); REF = { key, c, S, chunks: new Set(okUnits(c).map(u => CHUNK_INDEX.get(u.chunk))) }; }
+  CACHE.clear();
+  const banner = document.getElementById("norm-banner");
+  banner.style.display = REF ? "flex" : "none";
+  if (REF) banner.innerHTML = `<span>Normalized to ${ALL_MODELS.find(m => m.key === c.model).name}, &#960;<sub>${c.rung}</sub>, &#955;<sub>${OUT_INDEX[c.output]}</sub>: ${REF.S.size} of ${plannedOf(c)} scenarios</span><button id="norm-reset">Reset</button>`;
+  notes();
+  done.clear();  // hidden slides are redrawn when they are shown again
+  renderSlide(Reveal.getCurrentSlide());
+}
+document.addEventListener("click", e => {
+  if (e.target.id === "norm-reset") setReference(null);
+  const b = e.target.closest("[data-norm]"); if (b) setReference(b.dataset.norm);
+});
+const ciText = (ci, d, unit) => Array.isArray(ci) ? ` [${fmt(ci[0], d)}, ${fmt(ci[1], d)}]${unit || ""}` : "";
+const statusText = c => (unreliable(c) ? `<br><b>unreliable</b>: only ${okText(c)} scenarios succeeded` : "") + (isRef(c) ? "<br><b>normalization reference</b>" : "");
 function value(metric, c, prof) {
   const M = METRICS[metric], s = stats(c, prof);
   if (!s) return null;
@@ -1005,36 +1177,42 @@ function value(metric, c, prof) {
   const v = M.get(s);
   return v === undefined || v === null || Number.isNaN(v) ? null : v;
 }
-function ciOf(metric, c, prof) { const s = stats(c, prof); if (!s) return null; const v = METRICS[metric].ci(s); return v === undefined ? null : v; }
+function ciOf(metric, c, prof) { const s = stats(c, prof); if (!s) return null;
+  const v = METRICS[metric].ci(s); if (Array.isArray(v)) return v;
+  return (metric === "regret" || metric === "assign") && value(metric, c, prof) !== null ? meanInterval(rowsOf(c, prof), metric) : null; }  // data built before the bootstrap
 function benchVal(metric, prof) {
   if (!UB || !["regret", "assign"].includes(metric)) return null;
-  const s = prof && prof !== "all" ? (UB.by_profile || {})[prof] : UB;
+  const s = REF ? meanStats(okUnits(UB).filter(u => (!prof || prof === "all" || u.profile === prof) && REF.S.has(scenarioKey(u))))
+    : prof && prof !== "all" ? (UB.by_profile || {})[prof] : UB;
   if (!s) return null;
   const v = METRICS[metric].get(s);
   return v === undefined || v === null ? null : v;
 }
-const UNIT_KEY = { regret: "regret", assign: "assign", exact: "exact_pct", qwk: "qwk", mae: "mae", distinct: "distinct" };
+const UNIT_KEY = { regret: "regret", assign: "assign", exact: "exact_pct", qwk: "qwk", icc: "icc", mae: "mae", distinct: "distinct" };
 // Per-instance values (chunk x load profile) behind a cell, for box plots. Rungs 1-4 ratings do not
 // depend on the load profile, so their accuracy values are counted once per chunk.
-function unitVals(metric, c, prof) {
+function unitVals(metric, c, prof, conf) {
   const M = METRICS[metric];
   if (!c || !c.units || ((M.ratingOnly || M.orOnly) && c.output === "allocation")) return [];
-  let rows = c.units.filter(u => !prof || prof === "all" || u.profile === prof);
-  if (M.ratingOnly && c.rung <= 4 && (!prof || prof === "all")) rows = rows.filter(u => u.profile === PROFILES[0]);
-  return rows.map(u => u[UNIT_KEY[metric]]).filter(v => v !== null && v !== undefined && !Number.isNaN(v));
+  if (M.ratingOnly) {
+    const by = new Map();
+    groupsOf(c, prof, conf).forEach(g => { const k = g[0] + "|" + g[1]; if (!by.has(k)) by.set(k, new Float64Array(AW)); addGroup(by.get(k), 0, g); });
+    return [...by.values()].map(AGREE[UNIT_KEY[metric]]).filter(v => v !== null);
+  }
+  return rowsOf(c, prof).map(u => u[UNIT_KEY[metric]]).filter(Number.isFinite);
 }
-const boxStyle = color => ({ fillcolor: color + "33", line: { color, width: 1.6 }, marker: { color, size: 4, opacity: 0.7 },
+const boxStyle = (color, bad) => ({ fillcolor: bad ? "rgba(0,0,0,0)" : color + "33", line: { color: bad ? color + "77" : color, width: bad ? 1.1 : 1.6 }, marker: { color: bad ? color + "55" : color, size: 4, opacity: 0.7 },
   boxpoints: nChunks > 30 ? "outliers" : "all", jitter: 0.35, pointpos: 0, boxmean: true, whiskerwidth: 0.6 });
 function nText(s) {
   if (!s) return "not run";
   if (s.output === "allocation") return `${s.n_feasible ?? 0}/${s.n_expected} feasible allocations`;
-  return `${s.n_units ?? 0}/${s.n_expected} instances solved · ${s.n_pairs ?? 0} ratings vs. clinicians`;
+  return `${s.n_units ?? 0}/${s.n_expected} instances solved · ${(s.n_pairs ?? 0).toLocaleString("en-US")} ratings vs. clinicians`;
 }
 function hoverFor(metric, m, r, o, c, prof) {
   const M = METRICS[metric], v = value(metric, c, prof), ci = ciOf(metric, c, prof);
   const b = benchVal(metric, prof);
   return `<b>${m.name}</b><br>${rungLabel(r)} × ${o.name}${prof && prof !== "all" ? `<br>${PROFILE_NAMES[prof]} initial caseloads` : ""}` +
-    `<br>${M.short}: <b>${fmt(v, M.d)}${M.unit}</b>${ci ? ` ± ${fmt(ci, M.d)}` : ""}<br>${nText(stats(c, prof))}` +
+    `<br>${M.short}: <b>${fmt(v, M.d)}${M.unit}</b>${ciText(ci, M.d, M.unit)}<br>${nText(stats(c, prof))}${statusText(c)}` +
     (b !== null ? `<br>benchmark: ${fmt(b, M.d)}${M.unit}` : "");
 }
 function colsFor(metric) { return OUTPUTS.filter(o => !(o.key === "allocation" && (METRICS[metric].ratingOnly || METRICS[metric].orOnly))); }
@@ -1052,19 +1230,39 @@ function bestText(metric, prof) {
   const M = METRICS[metric]; if (!M.better) return "";
   return MODELS.filter(m => !m.placeholder).map(m => {
     let best = null;
-    RUNGS.forEach(r => colsFor(metric).forEach(o => { const v = value(metric, cell(m.key, r.k, o.key), prof);
-      if (v !== null && (best === null || (M.better > 0 ? v > best.v : v < best.v))) best = { v, r: r.k, o: o.name }; }));
+    RUNGS.forEach(r => colsFor(metric).forEach(o => { const c = cell(m.key, r.k, o.key), v = value(metric, c, prof);
+      if (v !== null && !unreliable(c) && (best === null || (M.better > 0 ? v > best.v : v < best.v))) best = { v, r: r.k, o: o.name }; }));
     return best ? `<b>${m.short}</b>: (π<sub>${best.r}</sub>, ${best.o}) ${fmt(best.v, M.d)}${M.unit}` : "";
   }).filter(Boolean).join(" &nbsp;·&nbsp; ");
 }
 
 // ------------------------------------------------------------------ shared plot builders for accuracy / performance
+// A curve over points {x, y, c, hover, ci}: unreliable cells get hollow markers and dashed, muted segments;
+// the normalization reference gets a thick dark outline.
+function curveTraces(pts, { color, dash, width, symbol, size, xa, ya, group, errors, guide }) {
+  pts = pts.filter(q => q.y !== null && q.y !== undefined);
+  const seg = [{ x: [], y: [] }, { x: [], y: [] }];
+  for (let i = 1; i < pts.length; i++) { const s = seg[unreliable(pts[i - 1].c) || unreliable(pts[i].c) ? 1 : 0]; s.x.push(pts[i - 1].x, pts[i].x, null); s.y.push(pts[i - 1].y, pts[i].y, null); }
+  const common = { type: "scatter", xaxis: xa, yaxis: ya, legendgroup: group, showlegend: false }, out = [];
+  seg.forEach((s, bad) => { if (s.x.length) out.push({ ...common, mode: "lines", x: s.x, y: s.y, hoverinfo: "skip",
+    line: { color: bad || guide ? color + "66" : color, width: guide ? 1 : width, dash: bad ? "dash" : guide ? "dot" : dash || "solid" } }); });
+  if (pts.length) out.push({ ...common, mode: "markers", x: pts.map(q => q.x), y: pts.map(q => q.y),
+    marker: { symbol: symbol || "circle", size: pts.map(q => isRef(q.c) ? size + 5 : size), color: pts.map(q => unreliable(q.c) ? SURF : color), opacity: 1,
+      line: { color: pts.map(q => unreliable(q.c) ? color : isRef(q.c) ? INK : SURF), width: pts.map(q => isRef(q.c) ? 3.5 : unreliable(q.c) ? 1.8 : 1.2) } },
+    ...(errors ? { error_y: { type: "data", symmetric: false, array: pts.map(q => q.ci ? q.ci[1] - q.y : 0), arrayminus: pts.map(q => q.ci ? q.y - q.ci[0] : 0), color: color + "aa", thickness: 1.3, width: 3 } } : {}),
+    customdata: pts.map(q => q.hover), hovertemplate: "%{customdata}<extra></extra>" });
+  return out;
+}
+const curveLegend = (name, group, { color, dash, symbol }, extra) => ({ type: "scatter", mode: "lines+markers", x: [null], y: [null], name, legendgroup: group, hoverinfo: "skip",
+  line: { color, width: 2.5, dash: dash || "solid" }, marker: { color, size: 9, symbol: symbol || "circle" }, ...extra });
+const unreliableLegend = show => show ? [{ type: "scatter", mode: "lines+markers", x: [null], y: [null], name: UNRELIABLE_LEGEND, hoverinfo: "skip",
+  line: { color: MUTED, width: 1.5, dash: "dash" }, marker: { color: SURF, size: 9, line: { color: MUTED, width: 1.8 } } }] : [];
 // Grid: one heatmap panel per model, information level (rows) x output (columns).
 // val(m, r, o) -> number | null; hover(m, r, o) -> html; star(m, r, o) -> bool (fewer instances than planned).
-function gridPlot(id, { cols, val, M, hover, star }) {
+function gridPlot(id, { cols, val, M, hover, star, count }) {
   const ready = MODELS.filter(m => !m.placeholder);
   const groups = [cols.filter(o => o.key !== "allocation"), cols.filter(o => o.key === "allocation")].filter(g => g.length).map(g => {
-    const vals = []; ready.forEach(m => RUNGS.forEach(r => g.forEach(o => { const x = val(m, r.k, o); if (x !== null) vals.push(x); })));
+    const vals = []; ready.forEach(m => RUNGS.forEach(r => g.forEach(o => { const x = val(m, r.k, o); if (x !== null && !unreliable(cell(m.key, r.k, o.key))) vals.push(x); })));
     let lo = vals.length ? Math.min(...vals) : 0, hi = vals.length ? Math.max(...vals) : 1;
     if (hi - lo < 1e-12) hi = lo + 1e-9;
     const isAlloc = g[0].key === "allocation";
@@ -1076,6 +1274,7 @@ function gridPlot(id, { cols, val, M, hover, star }) {
   const gap = compact ? 0.025 : 0.035, right = 0.1, w = (1 - right - gap * (perRow - 1)) / perRow;
   const PX = document.getElementById(id).clientHeight || 600, top = compact ? 58 : 82, rowGapPx = compact ? 62 : 0;
   const rowH = (1 - (rowGapPx / (PX - top - 20)) * (nRows - 1)) / nRows, rowGap = rowGapPx / (PX - top - 20);
+  const buttons = {}, shapes = [], plotW = (document.getElementById(id).clientWidth || 1500) - (compact ? 160 : 175), plotH = PX - top - 20;
   const traces = [], ann = [], layout = { ...BASE_LAYOUT(), height: PX, margin: { l: compact ? 150 : 165, r: 10, t: top, b: 20 }, plot_bgcolor: "#f4f4f2" };
   const lastReady = ready.length ? ready[ready.length - 1].key : null;
   const SHORT_OUT = { label: "Label", distribution: "Dist.", score: "Score", allocation: "Alloc." };
@@ -1094,7 +1293,7 @@ function gridPlot(id, { cols, val, M, hover, star }) {
     const titleY = y1 + (compact ? 30 : 48) / (PX - top - 20);
     ann.push({ text: `<b>${m.name}</b>`, xref: "paper", yref: "paper", x: x0 + w / 2, y: titleY, yanchor: "bottom", showarrow: false,
       font: { size: compact ? 16 : 19, color: m.placeholder ? MUTED : (m.color === "#1baf7a" ? "#127a55" : m.color) } });
-    const hasData = RUNGS.some(r => cols.some(o => val(m, r.k, o) !== null));
+    const hasData = RUNGS.some(r => cols.some(o => cell(m.key, r.k, o.key)));
     if (m.placeholder || !hasData) {
       ann.push({ text: m.placeholder ? "<b>Results pending</b>" : "<b>No results</b>", xref: "paper", yref: "paper", x: x0 + w / 2, y: y1 - rowH / 2,
         showarrow: false, font: { size: compact ? 14 : 18, color: INK2 }, bgcolor: "white", bordercolor: AXIS, borderpad: 10 });
@@ -1103,7 +1302,7 @@ function gridPlot(id, { cols, val, M, hover, star }) {
     groups.forEach((G, gi) => {
       const z = RUNGS.map(r => G.g.map(o => val(m, r.k, o)));
       const two = groups.length > 1;
-      const zFull = RUNGS.map((r, ri) => cols.map(o => { const k = G.g.indexOf(o); return k < 0 ? null : z[ri][k]; }));
+      const zFull = RUNGS.map((r, ri) => cols.map(o => { const k = G.g.indexOf(o); return k < 0 || unreliable(cell(m.key, r.k, o.key)) ? null : z[ri][k]; }));
       traces.push({ type: "heatmap", x: xs, y: ys, z: zFull, xaxis: xa, yaxis: ya, xgap: 3, ygap: 3, zmin: G.lo, zmax: G.hi, colorscale: G.cs,
         showscale: m.key === lastReady,
         colorbar: { thickness: 12, len: two ? (gi ? 0.36 : 0.56) : 0.9, y: two ? (gi ? 0 : 1) : 0.5, yanchor: two ? (gi ? "bottom" : "top") : "middle",
@@ -1111,17 +1310,44 @@ function gridPlot(id, { cols, val, M, hover, star }) {
           title: { text: (G.isAlloc ? "LLM allocation" : (two ? "Label, distribution, score" : "")) + (M.better < 0 ? " · ↓ better" : M.better > 0 ? " · ↑ better" : ""), side: "right", font: { size: 12, color: INK2 } } },
         customdata: RUNGS.map(r => cols.map(o => hover(m, r.k, o))), hovertemplate: "%{customdata}<extra></extra>", hoverongaps: false });
       RUNGS.forEach((r, ri) => G.g.forEach((o, ci) => {
-        const v = z[ri][ci];
-        let t = v === null ? (o.key === "allocation" && r.k < 5 ? "" : "—") : fmt(v, M.d);
-        if (v !== null && star && star(m, r.k, o)) t += "*";
+        const v = z[ri][ci], c = cell(m.key, r.k, o.key), bad = unreliable(c), at = { x: colName(o), y: yName(r.k), xref: xa, yref: ya, showarrow: false };
         const pos = v === null ? 0 : (v - G.lo) / (G.hi - G.lo);
-        const dark = M.better < 0 ? pos < 0.38 : pos > 0.62;
-        ann.push({ text: t, x: colName(o), y: yName(r.k), xref: xa, yref: ya, showarrow: false, font: { size: cellFont, color: dark ? "white" : INK } });
+        const ink = !bad && v !== null && (M.better < 0 ? pos < 0.38 : pos > 0.62) ? "white" : INK;
+        // cell box in paper units, for the hatching and the reference border
+        const cw = w / cols.length, ch = rowH / RUNGS.length, bx = x0 + cols.indexOf(o) * cw + 1.5 / plotW, by = y1 - (ri + 1) * ch + 1.5 / plotH;
+        const bw = cw - 3 / plotW, bh = ch - 3 / plotH, paper = { xref: "paper", yref: "paper" };
+        if (bad) {
+          const W = bw * plotW, H = bh * plotH; let path = "";
+          for (let d = 7; d < W + H; d += 7) {  // 45 degree strokes clipped to the cell
+            const p = [Math.min(d, W), Math.max(0, d - W)], q = [Math.max(0, d - H), Math.min(d, H)];
+            path += `M${bx + p[0] / plotW},${by + p[1] / plotH}L${bx + q[0] / plotW},${by + q[1] / plotH}`;
+          }
+          shapes.push({ type: "path", path, ...paper, line: { color: "#bdbbb3", width: 1 }, layer: "above" });
+          ann.push({ ...at, text: v === null ? "<b>No results</b>" : `<b>Unreliable</b><br>${okText(c)}<br><span style="color:#6f6d66">${fmt(v, M.d)}</span>`, font: { size: compact ? 10 : 12, color: INK }, bgcolor: "rgba(238,237,232,.8)", borderpad: 0 });
+        } else {
+          let t = v === null ? (o.key === "allocation" && r.k < 5 ? "" : "—") : fmt(v, M.d);
+          if (v !== null && star && star(m, r.k, o)) t += "*";
+          const n = v !== null && REF && count ? count(m, r.k, o) : "";
+          if (n) t += `<br><span style="font-size:${compact ? 9 : 11}px">${n}</span>`;
+          const btn = normalizable(c);
+          ann.push({ ...at, text: t, yshift: btn ? 8 : 0, font: { size: cellFont, color: ink } });
+          if (btn) { buttons[ann.length] = cellKey(c);
+            ann.push({ ...at, text: isRef(c) ? "Reference" : "Normalize", yshift: n ? -15 : -11, captureevents: true, bgcolor: "white", bordercolor: isRef(c) ? INK : "#bacde5", borderwidth: 1, borderpad: 1,
+              hovertext: isRef(c) ? "All other cells use the scenarios of this cell" : `Recompute all other cells on the ${okCount(c)} scenarios in which this one succeeded`, font: { size: compact ? 9 : 11, color: "#1b4681" } }); }
+        }
+        if (isRef(c)) shapes.push({ type: "rect", ...paper, x0: bx, x1: bx + bw, y0: by, y1: by + bh, line: { color: INK, width: 4 }, layer: "above" });
       }));
     });
+    // Unreliable cells: outside the color scale, but still with hover text.
+    const zBad = RUNGS.map(r => cols.map(o => unreliable(cell(m.key, r.k, o.key)) ? 0 : null));
+    if (zBad.some(a => a.includes(0))) traces.push({ type: "heatmap", x: xs, y: ys, z: zBad, xaxis: xa, yaxis: ya, xgap: 3, ygap: 3, zmin: 0, zmax: 1, colorscale: [[0, "#e6e5e0"], [1, "#e6e5e0"]], showscale: false,
+      customdata: RUNGS.map(r => cols.map(o => unreliable(cell(m.key, r.k, o.key)) ? hover(m, r.k, o) : "")), hovertemplate: "%{customdata}<extra></extra>", hoverongaps: false });
   });
-  layout.annotations = ann;
+  layout.annotations = ann; layout.shapes = shapes;
   draw(id, traces, layout);
+  const el = document.getElementById(id);
+  el.normButtons = buttons;
+  if (!el.dataset.norm) { el.dataset.norm = "1"; el.on("plotly_clickannotation", ev => { const k = el.normButtons[ev.index]; if (k) setReference(k); }); }
 }
 // Lines: one panel per output, information level on x, one line per model. The allocation panel
 // (pi5-pi6 only) gets its own y scale.
@@ -1139,80 +1365,125 @@ function linePlot(id, { outs, val, hover, yTitle, M }) {
   const weight = o => o.key === "allocation" ? 0.55 : 1, totalW = outs.reduce((a, o) => a + weight(o), 0);
   const gap = 0.04, unit = (1 - gap * (outs.length - 1)) / totalW;
   const traces = [], ann = [];
-  const layout = { ...BASE_LAYOUT(), margin: { l: 72, r: 20, t: 74, b: 56 }, legend: { orientation: "h", x: 0, y: 1.2, font: { size: 15 } } };
+  const layout = { ...BASE_LAYOUT(), margin: { l: 72, r: 20, t: 92, b: 56 }, legend: { orientation: "h", x: 0, y: 1.085, yanchor: "bottom", font: { size: 15 } } };
   let x0 = 0;
   outs.forEach((o, i) => {
     const sfx = i ? String(i + 1) : "", w = unit * weight(o), isAlloc = o.key === "allocation";
     const ks = isAlloc ? RUNGS.filter(r => r.k >= 5) : RUNGS;
     layout[`xaxis${sfx}`] = axis({ domain: [x0, x0 + w], anchor: `y${sfx}`, tickvals: ks.map(r => r.k), ticktext: ks.map(r => `&#960;<sub>${r.k}</sub>`),
-      range: isAlloc ? [4.6, 6.4] : [0.6, 6.4], showgrid: false, tickfont: { size: 16, color: INK } });
+      range: isAlloc ? [ALLOC_RUNGS[0] - 0.4, LAST + 0.4] : [RUNGS[0].k - 0.4, LAST + 0.4], showgrid: false, tickfont: { size: 16, color: INK } });
     layout[`yaxis${sfx}`] = axis({ range: isAlloc ? yr.alloc : yr.rating, anchor: `x${sfx}`, title: { text: i === 0 ? yTitle : (isAlloc ? "own scale" : "") },
       showticklabels: i === 0 || isAlloc, zeroline: true, zerolinewidth: 1.5 });
     ann.push({ text: `<b>${o.name}</b> &#955;<sub>${OUT_INDEX[o.key]}</sub>`, xref: "paper", yref: "paper", x: x0 + w / 2, y: 1.02, showarrow: false,
       font: { size: 18, color: o.color }, xanchor: "center", yanchor: "bottom" });
     shown.forEach(m => {
-      traces.push({ type: "scatter", mode: "lines+markers", xaxis: `x${sfx}`, yaxis: `y${sfx}`, name: mName(m), legendgroup: m.key, showlegend: i === 0,
-        x: ks.map(r => r.k), y: ks.map(r => val(m, r.k, o)),
-        line: { color: m.color, width: 2.5 }, marker: { color: m.color, size: 9, line: { color: SURF, width: 1.5 } },
-        customdata: ks.map(r => hover(m, r.k, o)), hovertemplate: "%{customdata}<extra></extra>" });
+      if (i === 0) traces.push(curveLegend(mName(m), m.key, { color: m.color }));
+      traces.push(...curveTraces(ks.map(r => ({ x: r.k, y: val(m, r.k, o), c: cell(m.key, r.k, o.key), hover: hover(m, r.k, o) })),
+        { color: m.color, width: 2.5, size: 9, xa: `x${sfx}`, ya: `y${sfx}`, group: m.key }));
     });
     x0 += w + gap;
   });
+  traces.push(...unreliableLegend(shown.some(m => outs.some(o => RUNGS.some(r => unreliable(cell(m.key, r.k, o.key)))))));
   layout.annotations = ann;
   draw(id, traces, layout);
 }
-const VIEW_OPTIONS = [["grid", "Grid"], ["lines", "Line plot"]];
+// The reverse: one panel per information level, output on x (categorical: markers with intervals, lines only
+// guide the eye). The allocation gets a narrow panel with its own y scale at the levels where it exists.
+function piPlot(id, { outs, val, hover, ci, yTitle, M }) {
+  const shown = MODELS.filter(m => !m.placeholder), rating = outs.filter(o => o.key !== "allocation"), alloc = outs.filter(o => o.key === "allocation");
+  const panels = RUNGS.flatMap(r => [{ r, outs: rating, w: 1 }, ...(alloc.length && ALLOC_RUNGS.includes(r.k) ? [{ r, outs: alloc, w: 0.5, isAlloc: true }] : [])]);
+  const rangeFor = isAlloc => {
+    const vals = panels.filter(p => !!p.isAlloc === isAlloc).flatMap(p => shown.flatMap(m => p.outs.flatMap(o => { const v = val(m, p.r.k, o); return v === null ? [] : [v, ...(ci(m, p.r.k, o) || [])]; })));
+    if (!vals.length) return [0, 1];
+    let lo = Math.min(...vals), hi = Math.max(...vals); const q = (hi - lo) * 0.06 || 0.1;
+    if (M.zero || lo < 0.05) lo = Math.min(0, lo);
+    return [lo - q * 0.5, hi + q];
+  };
+  const yr = { rating: rangeFor(false), alloc: rangeFor(true) }, gap = 0.02, unit = (1 - panels.reduce((a, p) => a + (p.isAlloc ? 0.045 : gap), 0)) / panels.reduce((a, p) => a + p.w, 0);
+  const traces = shown.map(m => curveLegend(mName(m), m.key, { color: m.color })), ann = [];
+  const layout = { ...BASE_LAYOUT(), margin: { l: 72, r: 20, t: 92, b: 70 }, legend: { orientation: "h", x: 0, y: 1.085, yanchor: "bottom", font: { size: 15 } } };
+  let x0 = 0;
+  panels.forEach((p, i) => {
+    const sfx = i ? String(i + 1) : "", w = unit * p.w; if (p.isAlloc) x0 += 0.045 - gap;
+    layout[`xaxis${sfx}`] = axis({ domain: [x0, x0 + w], anchor: `y${sfx}`, tickvals: p.outs.map((_, j) => j), ticktext: p.outs.map(o => `${{ label: "Label", distribution: "Distrib.", score: "Score", allocation: "Alloc." }[o.key]}<br>&#955;<sub>${OUT_INDEX[o.key]}</sub>`),
+      range: [-0.5, p.outs.length - 0.5], showgrid: false, zeroline: false, tickfont: { size: 14, color: INK } });
+    layout[`yaxis${sfx}`] = axis({ range: p.isAlloc ? yr.alloc : yr.rating, anchor: `x${sfx}`, title: { text: i === 0 ? yTitle : "" }, showticklabels: i === 0 || !!p.isAlloc, zeroline: true, zerolinewidth: 1.5 });
+    ann.push({ text: p.isAlloc ? "own scale" : `<b>&#960;<sub>${p.r.k}</sub></b> ${p.r.name}`, xref: "paper", yref: "paper", x: x0 + w / 2, y: 1.02, showarrow: false, xanchor: "center", yanchor: "bottom", font: { size: p.isAlloc ? 13 : 17, color: p.isAlloc ? INK2 : INK } });
+    const off = si => (si - (shown.length - 1) / 2) * (0.8 / Math.max(shown.length, 4));
+    shown.forEach((m, si) => traces.push(...curveTraces(p.outs.map((o, j) => ({ x: j + off(si), y: val(m, p.r.k, o), c: cell(m.key, p.r.k, o.key), hover: hover(m, p.r.k, o), ci: ci(m, p.r.k, o) })),
+      { color: m.color, size: 7, xa: `x${sfx}`, ya: `y${sfx}`, group: m.key, errors: true, guide: true })));
+    x0 += w + gap;
+  });
+  traces.push(...unreliableLegend(shown.some(m => panels.some(p => p.outs.some(o => unreliable(cell(m.key, p.r.k, o.key)))))));
+  layout.annotations = ann;
+  draw(id, traces, layout);
+}
+const VIEW_OPTIONS = [["grid", "Grid"], ["lines", "Line plot"]], PANEL_OPTIONS = [["lam", "&#955;"], ["pi", "&#960;"]];
 
 // ------------------------------------------------------------------ accuracy view: QWK by information level
 const HAS_CONF = D.cells.some(c => c.by_conf);
 const CONF_LEVELS = (L.conf_order || []).filter(c => c !== "Missing");
-state.Q.view = "lines";
+state.Q.view = "lines"; state.Q.metric = "qwk"; state.Q.panels = "lam";
 buildControls("Q", [
-  { label: "View", k: "view", options: VIEW_OPTIONS },
+  { label: "Metric", k: "metric", options: [["qwk", "QWK"], ["icc", "ICC"]] },
+  { label: "View", k: "view", options: [...VIEW_OPTIONS, ["box", "Box plot"]] },
+  { label: "Panels", k: "panels", options: PANEL_OPTIONS },
   ...(HAS_CONF ? [{ label: "Confidence", k: "conf", options: [["all", "All"], ...CONF_LEVELS.map(c => [c, c])] }] : []),
   { label: "Initial state", k: "prof", options: PROFILE_OPTIONS },
 ]);
-document.getElementById("lede-Q").innerHTML =
-  `Quadratic weighted kappa between ${SYM("<i>&#375;<sub>i</sub></i>")} and the clinicians' class (distribution: most likely class; score: nearest class score). ` +
-  `1 = perfect, 0 = chance. At ${ALLOC_RUNGS.map(PI).join("–") || PI(5)} the ratings depend on the initial state; "All" pools the three.`;
+const AGREE_LEDE = {
+  qwk: `Quadratic weighted kappa between ${SYM("<i>&#375;<sub>i</sub></i>")} and the clinicians' class (distribution: most likely class; score: nearest class score). 1 = perfect, 0 = chance.`,
+  icc: `Consistency ICC(3,1) between the LLM's and the clinicians' score (label: score of the class; distribution: expected score; score: as returned). ${METRICS.icc.desc}`,
+};
 RENDER.Q = function () {
-  const { conf, prof, view } = state.Q, outs = OUTPUTS.filter(o => o.key !== "allocation");
+  const { conf, prof, view, metric, panels } = state.Q, M = METRICS[metric], outs = OUTPUTS.filter(o => o.key !== "allocation");
   const shown = MODELS.filter(m => !m.placeholder);
-  const src = c => { const s = stats(c, prof); if (!s) return null; return conf === "all" ? s : (s.by_conf || {})[conf] || null; };
-  const val = (m, r, o) => { const s = src(cell(m.key, r, o.key)); return s && s.qwk !== null && s.qwk !== undefined ? s.qwk : null; };
-  const hover = (m, r, o) => { const s = src(cell(m.key, r, o.key)), v = val(m, r, o);
-    return `<b>${m.name}</b><br>&#960;<sub>${r}</sub> × ${o.name}${conf !== "all" ? `<br>${conf} confidence` : ""}<br>QWK: <b>${fmt(v, 3)}</b><br>${s ? s.n_pairs || 0 : 0} ${r >= 5 && prof === "all" ? "ratings (3 states pooled)" : "patients"}`; };
-  if (view === "grid") gridPlot("plot-Q", { cols: outs, val, M: METRICS.qwk, hover });
-  else linePlot("plot-Q", { outs, val, hover, yTitle: "QWK vs. clinicians (higher is better)", M: METRICS.qwk });
+  const src = (m, r, o) => { const c = cell(m.key, r, o.key); return c ? agreeOf(c, prof, conf) : null; };
+  const val = (m, r, o) => { const s = src(m, r, o), v = s ? M.get(s) : null; return v === undefined ? null : v; };
+  const ci = (m, r, o) => { const s = src(m, r, o), v = s ? M.ci(s) : null; return Array.isArray(v) ? v : null; };
+  const hover = (m, r, o) => { const s = src(m, r, o);
+    return `<b>${m.name}</b><br>&#960;<sub>${r}</sub> × ${o.name}${conf !== "all" ? `<br>${conf} confidence` : ""}<br>${M.short}: <b>${fmt(val(m, r, o), 3)}</b>${ciText(ci(m, r, o), 3)}<br>${(s ? s.n_pairs || 0 : 0).toLocaleString("en-US")} ${r >= 5 && prof === "all" ? "ratings (3 states pooled)" : "ratings"}${statusText(cell(m.key, r, o.key))}`; };
+  document.getElementById("lede-Q").innerHTML = `${AGREE_LEDE[metric]} At ${ALLOC_RUNGS.map(PI).join("–") || PI(5)} the ratings depend on the initial state; "All" pools the three.`;
+  showControl("Q", "panels", view === "lines");
+  const yTitle = `${M.short} vs. clinicians (higher is better)`;
+  if (view === "grid") gridPlot("plot-Q", { cols: outs, val, M, hover });
+  else if (view === "box") trajPlot("plot-Q", { metric, group: "output", prof, conf, pointValue: val, hover });
+  else if (panels === "pi") piPlot("plot-Q", { outs, val, hover, ci, yTitle, M });
+  else linePlot("plot-Q", { outs, val, hover, yTitle, M });
   const used = (L.used && L.used.confidence) || {};
   const best = shown.map(m => {
     let b = null;
-    outs.forEach(o => RUNGS.forEach(r => { const v = val(m, r.k, o); if (v !== null && (!b || v > b.v)) b = { v, r: r.k, o: OUT_INDEX[o.key] }; }));
+    outs.forEach(o => RUNGS.forEach(r => { const v = val(m, r.k, o); if (v !== null && !unreliable(cell(m.key, r.k, o.key)) && (!b || v > b.v)) b = { v, r: r.k, o: OUT_INDEX[o.key] }; }));
     return b ? `<b>${m.short}</b>: ${b.v.toFixed(2)} at (${PI(b.r)}, ${LAM(b.o)})` : "";
   }).filter(Boolean).join(" &nbsp;·&nbsp; ");
   const nNote = CONF_LEVELS.map(c => `${c} ${used[c] ?? "?"}`).join(" · ");
-  const small = conf !== "all" && (used[conf] || 0) < 30 ? ` <b>Only ${used[conf] || 0} patients: QWK is unstable at this level.</b>` : "";
+  const small = conf !== "all" && (used[conf] || 0) < 30 ? ` <b>Only ${used[conf] || 0} patients: ${M.short} is unstable at this level.</b>` : "";
   document.getElementById("hl-Q").innerHTML = `<b>Best per model:</b> ${best || "—"} &nbsp;<span class="small">Patients by clinician confidence: ${nNote}.${small}` +
-    (HAS_CONF ? "" : " Confidence filter unavailable: rebuild deck_data.json with the current build_labelled_deck.py collect.") + "</span>";
+    (HAS_CONF ? "" : " Confidence filter unavailable: rebuild deck_data.json with the current build_labelled_deck.py collect.") + ` ${view === "grid" ? HATCH_KEY + ". " : ""}Unreliable cells are not ranked. ${CI_NOTE}${view === "box" ? " Boxes: one value per mixture; markers: all ratings pooled." : ""}</span>`;
 };
 
 // ------------------------------------------------------------------ performance view: regret by operating point
-state.A.view = "grid";
+state.A.view = "grid"; state.A.panels = "lam";
 buildControls("A", [
   { label: "View", k: "view", options: VIEW_OPTIONS },
+  { label: "Panels", k: "panels", options: PANEL_OPTIONS },
   { label: "Initial caseload", k: "prof", options: PROFILE_OPTIONS },
 ]);
 RENDER.A = function () {
-  const { prof, view } = state.A, M = METRICS.regret, cols = colsFor("regret");
+  const { prof, view, panels } = state.A, M = METRICS.regret, cols = colsFor("regret");
   const val = (m, r, o) => value("regret", cell(m.key, r, o.key), prof);
   const hover = (m, r, o) => hoverFor("regret", m, r, o, cell(m.key, r, o.key), prof);
   const star = (m, r, o) => { const c = stats(cell(m.key, r, o.key), prof); return !!(c && c.n_expected && (c.output === "allocation" ? c.n_feasible : c.n_units) < c.n_expected); };
-  if (view === "grid") gridPlot("plot-A", { cols, val, M, hover, star });
+  const ci = (m, r, o) => ciOf("regret", cell(m.key, r, o.key), prof);
+  const count = (m, r, o) => { const s = stats(cell(m.key, r, o.key), prof); return s && s.n_units < s.n_expected ? `${s.n_units}/${s.n_expected}` : ""; };
+  showControl("A", "panels", view === "lines");
+  if (view === "grid") gridPlot("plot-A", { cols, val, M, hover, star, count });
+  else if (panels === "pi") piPlot("plot-A", { outs: cols, val, hover, ci, yTitle: "decision regret R (lower is better)", M });
   else linePlot("plot-A", { outs: cols, val, hover, yTitle: "decision regret R (lower is better)", M });
   const b = benchVal("regret", prof);
   document.getElementById("hl-A").innerHTML = `Best operating point per model (${profText(prof)}): ` + bestText("regret", prof) +
     (b !== null ? ` &nbsp;·&nbsp; <b>${BENCH_NAME}</b>: ${fmt(b, M.d)}` : "") +
-    ` <span class="small">&nbsp;Mean regret over the instances. LLM allocation has its own scale.${view === "grid" ? " * fewer instances than planned: some solves hit the time limit, ratings failed, or allocations were infeasible." : ""}</span>`;
+    ` <span class="small">&nbsp;Mean regret over the instances. LLM allocation has its own scale. Unreliable cells are not ranked.${view === "grid" ? ` * fewer instances than ${REF ? "the reference" : "planned"}: some solves hit the time limit, ratings failed, or allocations were infeasible. ${HATCH_KEY}.${REF ? ' <span class="key ref"></span>Normalization reference.' : ""}` : ""} ${CI_NOTE}</span>`;
 };
 const profText = p => p === "all" ? "all initial caseloads" : PROFILE_NAMES[p].toLowerCase() + " initial caseloads";
 
@@ -1234,7 +1505,7 @@ RENDER.B = function () {
   const ranges = { rating: rangeFor(false), alloc: rangeFor(true) };
   const traces = [], ann = [], shapes = [];
   const layout = { ...BASE_LAYOUT(), margin: { l: 10, r: 10, t: 34, b: 60 }, showlegend: true,
-    legend: { orientation: "h", x: left, y: 1.0, yanchor: "bottom", font: { size: 15 }, traceorder: "normal" } };
+    legend: { orientation: "h", x: 0, y: 1.0, yanchor: "bottom", font: { size: 14 }, traceorder: "normal", entrywidth: 118 } };
   let idx = 0;
   RUNGS.forEach((r, ri) => cols.forEach((o, ci) => {
     idx += 1;
@@ -1250,15 +1521,17 @@ RENDER.B = function () {
     }
     if (bench !== null) shapes.push(benchLine(bench, bench, 0, 1, `x${sfx}`, `y${sfx} domain`));
     MODELS.forEach(m => {
-      const vals = unitVals(metric, cell(m.key, r.k, o.key), prof);
-      traces.push({ type: "box", orientation: "h", x: vals, y: vals.map(() => m.short), xaxis: `x${sfx}`, yaxis: `y${sfx}`, ...boxStyle(m.color),
+      const c = cell(m.key, r.k, o.key), vals = unitVals(metric, c, prof);
+      traces.push({ type: "box", orientation: "h", x: vals, y: vals.map(() => m.short), xaxis: `x${sfx}`, yaxis: `y${sfx}`, ...boxStyle(isRef(c) ? INK : m.color, unreliable(c)),
         width: 0.7, name: mName(m), legendgroup: m.key, showlegend: false,
-        hovertemplate: `<b>${m.name}</b> %{x:.3f}<extra></extra>` });
+        hovertemplate: `<b>${m.name}</b> %{x:.3f}${statusText(c)}<extra></extra>` });
     });
     if (ri === 0) ann.push({ text: `<b>${o.name}</b>${isAlloc ? ' <span style="font-size:13px">(own scale)</span>' : ""}`, xref: "paper", yref: "paper", x: x0 + w / 2, y: top + 0.005, yanchor: "bottom", showarrow: false, font: { size: 17, color: INK } });
     if (ci === 0) ann.push({ text: `<b>π<sub>${r.k}</sub></b><br><span style="font-size:13px;color:${INK2}">${RUNGS[ri].name}</span>`, xref: "paper", yref: "paper", x: left - 0.01, xanchor: "right", y: y1 - h / 2, showarrow: false, align: "right", font: { size: 15, color: INK } });
   }));
   MODELS.forEach(m => traces.push({ type: "scatter", mode: "markers", x: [null], y: [null], name: mName(m), marker: { color: m.color, size: 11, symbol: "square" }, hoverinfo: "skip" }));
+  if (MODELS.some(m => RUNGS.some(r => cols.some(o => unreliable(cell(m.key, r.k, o.key))))))
+    traces.push({ type: "scatter", mode: "markers", x: [null], y: [null], name: "Pale: unreliable", marker: { color: SURF, size: 11, symbol: "square", line: { color: MUTED, width: 1.5 } }, hoverinfo: "skip" });
   traces.push(...benchLegend(bench !== null));
   const ratingCols = cols.filter(o => o.key !== "allocation").length;
   ann.push({ text: `${M.label}${betterText(M)} · ${profText(prof)}`, xref: "paper", yref: "paper", x: left + (ratingCols * (w + gx) - gx) / 2, y: -0.095, showarrow: false, font: { size: 15, color: INK2 } });
@@ -1271,13 +1544,15 @@ buildControls("C", [
   { label: "Compare", k: "group", options: [["output", "Models"], ["model", "Outputs"]] },
   { label: "Initial caseload", k: "prof", options: PROFILE_OPTIONS },
 ]);
-RENDER.C = function () {
-  const { metric, group, prof } = state.C, M = METRICS[metric], cols = colsFor(metric);
+RENDER.C = () => trajPlot("plot-C", state.C);
+function trajPlot(id, { metric, group, prof, conf, pointValue, hover }) {
+  const M = METRICS[metric], cols = colsFor(metric);
+  const getVal = (m, c, o) => pointValue ? pointValue(m, c.rung, o) : value(metric, c, prof);
   const ratingCols = cols.filter(o => o.key !== "allocation"), allocCol = cols.find(o => o.key === "allocation");
   const ready = MODELS.filter(m => !m.placeholder), bench = benchVal(metric, prof);
   const valsFor = outs => {
     const vals = [];
-    ready.forEach(m => RUNGS.forEach(r => outs.forEach(o => vals.push(...unitVals(metric, cell(m.key, r.k, o.key), prof)))));
+    ready.forEach(m => RUNGS.forEach(r => outs.forEach(o => vals.push(...unitVals(metric, cell(m.key, r.k, o.key), prof, conf)))));
     if (bench !== null) vals.push(bench);
     return vals;
   };
@@ -1300,7 +1575,7 @@ RENDER.C = function () {
     });
   }
   const traces = [], ann = [], shapes = [], seen = new Set();
-  const layout = { ...BASE_LAYOUT(), margin: { l: 80, r: 20, t: 70, b: 60 }, legend: { orientation: "h", x: 0, y: 1.14 } };
+  const layout = { ...BASE_LAYOUT(), margin: { l: 80, r: 20, t: 88, b: 60 }, legend: { orientation: "h", x: 0, y: 1.08, yanchor: "bottom" } };
   panels.forEach((p, i) => {
     const sfx = i ? i + 1 : "";
     layout[`xaxis${sfx}`] = axis({ domain: p.x, anchor: `y${sfx}`, tickvals: RUNGS.map(r => r.k), ticktext: RUNGS.map(r => r.k).map(k => `π<sub>${k}</sub>`), range: [RUNGS[0].k - 0.4, LAST + 0.4], title: { text: p.bottom ? "information level" : "" }, fixedrange: true, showgrid: false, showticklabels: !p.noTicks });
@@ -1312,35 +1587,179 @@ RENDER.C = function () {
       ann.push({ text: "Results pending", xref: "paper", yref: "paper", x: (p.x[0] + p.x[1]) / 2, y: (p.y[0] + p.y[1]) / 2, showarrow: false, font: { size: 15, color: INK2 }, bgcolor: "white", bordercolor: AXIS, borderpad: 8 });
       return;
     }
-    if (bench !== null) shapes.push(benchLine(0.6, 6.4, bench, bench, `x${sfx}`, `y${sfx}`));
+    if (bench !== null) shapes.push(benchLine(RUNGS[0].k - 0.4, LAST + 0.4, bench, bench, `x${sfx}`, `y${sfx}`));
     const nS = p.series.length, bw = Math.min(0.22, 0.75 / nS);
     p.series.forEach(({ m, o }, si) => {
       const off = (si - (nS - 1) / 2) * bw * 1.1;
       const color = group === "output" ? m.color : o.color, lk = group === "output" ? m.key : o.key;
-      const xs = [], ys = [], means = [];
+      const sets = [{ xs: [], ys: [] }, { xs: [], ys: [] }], means = [];
       RUNGS.forEach(r => {
-        const c = cell(m.key, r.k, o.key), vals = unitVals(metric, c, prof);
-        vals.forEach(v => { xs.push(r.k + off); ys.push(v); });
-        const mean = value(metric, c, prof);
-        if (vals.length && mean !== null) means.push({ x: r.k + off, y: mean, r: r.k, c });
+        const c = cell(m.key, r.k, o.key), vals = unitVals(metric, c, prof, conf), b = sets[unreliable(c) ? 1 : 0];
+        vals.forEach(v => { b.xs.push(r.k + off); b.ys.push(v); });
+        const mean = c ? getVal(m, c, o) : null;
+        if (vals.length && mean !== null) means.push({ x: r.k + off, y: mean, c, hover: hover ? hover(m, r.k, o) : hoverFor(metric, m, r.k, o, c, prof) });
       });
-      traces.push({ type: "box", x: xs, y: ys, xaxis: `x${sfx}`, yaxis: `y${sfx}`, ...boxStyle(color), width: bw, boxpoints: "outliers",
-        name: group === "output" ? mName(m) : o.name, legendgroup: lk, showlegend: !seen.has(lk), hoverinfo: "y" });
-      traces.push({ type: "scatter", mode: "lines+markers", x: means.map(q => q.x), y: means.map(q => q.y), xaxis: `x${sfx}`, yaxis: `y${sfx}`,
-        line: { color, width: 1.5, dash: group === "output" ? "solid" : o.dash }, marker: { color, size: 6, symbol: group === "output" ? "circle" : o.symbol },
-        legendgroup: lk, showlegend: false, hovertemplate: means.map(q => hoverFor(metric, m, q.r, o, q.c, prof) + "<extra></extra>") });
-      seen.add(lk);
+      const name = group === "output" ? mName(m) : o.name;
+      sets.forEach((b, bad) => { if (b.xs.length) { traces.push({ type: "box", x: b.xs, y: b.ys, xaxis: `x${sfx}`, yaxis: `y${sfx}`, ...boxStyle(color, bad), width: bw, boxpoints: "outliers", boxmean: !M.ratingOnly,
+        name, legendgroup: lk, showlegend: !seen.has(lk), hoverinfo: "y" }); seen.add(lk); } });
+      traces.push(...curveTraces(means, { color, width: 1.5, dash: group === "output" ? "solid" : o.dash, symbol: group === "output" ? "circle" : o.symbol, size: 6, xa: `x${sfx}`, ya: `y${sfx}`, group: lk }));
     });
   });
   if (group === "output") PLACEHOLDERS.forEach(m => traces.push({ type: "scatter", mode: "lines+markers", x: [null], y: [null], name: mName(m), line: { color: m.color, width: 2.5 }, marker: { color: m.color, size: 9 }, hoverinfo: "skip" }));
-  traces.push(...benchLegend(bench !== null));
+  traces.push(...benchLegend(bench !== null), ...unreliableLegend(panels.some(p => p.series.some(({ m, o }) => RUNGS.some(r => unreliable(cell(m.key, r.k, o.key)))))));
   layout.annotations = ann; layout.shapes = shapes;
-  draw("plot-C", traces, layout);
+  draw(id, traces, layout);
+}
+
+// ------------------------------------------------------------------ curve comparison: regret profile (P) and by setting (G)
+const LEVELS = [80, 90, 95, 99];
+const START_MODELS = ["qwen35-27b", "mistral-small-24b", "qwen35-4b", "gemma3-4b", "qwen35-0.8b"];
+const CURVE_DASH = ["dot", "18px 4px", "dash", "solid", "dashdot", "longdash", "2px 7px", "longdashdot", "12px 3px 3px 3px 3px 3px", "6px 2px"];
+const MODEL_DASH = Object.fromEntries(ALL_MODELS.map((m, i) => [m.key, CURVE_DASH[i % CURVE_DASH.length]]));
+const PI_COLORS = ["#8a6d00", "#eb6834", "#1baf7a", "#2a78d6", "#4a2c8a", "#df0cb5"];
+const hasCell = (m, r, o) => !!cell(m, r, o);
+const pickOutput = ["score", "label", "distribution", "allocation"].find(o => OUTPUTS.some(x => x.key === o));
+// Both slides share this selection. `show` holds legend choices that differ from the default visibility.
+state.P = { set: "all", mode: "models", model: (ALL_MODELS.find(m => m.key === START_MODELS[0]) || ALL_MODELS[0]).key, rung: RUNGS.some(r => r.k === 4) ? 4 : LAST, output: pickOutput,
+  prof: "all", scale: "clip", show: {}, custom: null, add: null };
+function curveList() {
+  const st = state.P, mod = k => ALL_MODELS.find(m => m.key === k), out = k => OUTPUTS.find(o => o.key === k);
+  let list;
+  if (st.mode === "models") list = MODELS.filter(m => !m.placeholder).map(m => ({ m, r: st.rung, o: out(st.output), name: m.name, color: m.color, dash: MODEL_DASH[m.key] }));
+  else if (st.mode === "pi") list = RUNGS.map((r, i) => ({ m: mod(st.model), r: r.k, o: out(st.output), name: `&#960;<sub>${r.k}</sub> · ${r.name}`, color: PI_COLORS[r.k - 1], dash: CURVE_DASH[(i + 2) % CURVE_DASH.length] }));
+  else if (st.mode === "lam") list = OUTPUTS.map(o => ({ m: mod(st.model), r: st.rung, o, name: `&#955;<sub>${OUT_INDEX[o.key]}</sub> · ${o.name}`, color: o.color, dash: o.dash }));
+  else list = (st.custom || []).map(q => { const [m, r, o] = q.key.split("|"); return { m: mod(m), r: +r, o: out(o), name: `${mod(m).short} &#960;<sub>${r}</sub> &#955;<sub>${OUT_INDEX[o]}</sub>`, color: MODEL_COLORS[q.slot % MODEL_COLORS.length], dash: CURVE_DASH[q.slot % CURVE_DASH.length] }; });
+  const start = START_MODELS.filter(k => MODELS.some(m => m.key === k));
+  return list.filter(q => q.o && hasCell(q.m.key, q.r, q.o.key)).map(q => {
+    const c = cell(q.m.key, q.r, q.o.key), key = cellKey(c);
+    const shown = st.show[key] ?? (st.mode !== "models" || st.set !== "all" || !start.length || start.includes(q.m.key));
+    return { ...q, c, key, shown, isAlloc: q.o.key === "allocation", full: q.name + (unreliable(c) ? ` (unreliable, ${okText(c)})` : "") };
+  });
+}
+function seedCustom() {
+  const st = state.P;
+  if (!st.custom) { const before = curveList().filter(q => q.shown).slice(0, 5); st.custom = before.map((q, slot) => ({ key: q.key, slot })); }
+  if (!st.add) st.add = { model: st.model, rung: st.rung, output: st.output };
+}
+function compareControls() {
+  const st = state.P, btn = (k, v, t, on, off) => `<button data-c="${k}" data-v="${v}" aria-pressed="${on}"${off ? " disabled" : ""}>${t}</button>`;
+  const sep = '<span class="sep"></span>', lbl = t => `<span class="lbl">${t}</span>`;
+  const sel = (k, val, opts) => `<select data-c="${k}">${opts.map(([v, t]) => `<option value="${v}"${String(v) === String(val) ? " selected" : ""}>${t}</option>`).join("")}</select>`;
+  const models = ALL_MODELS.filter(m => !m.placeholder).map(m => [m.key, m.name]), subs = "₀₁₂₃₄₅₆";
+  const outs = OUTPUTS.filter(o => o.key !== "allocation" || ALLOC_RUNGS.length);
+  let base = lbl("Compare") + [["models", "Models"], ["pi", "&#960;"], ["lam", "&#955;"], ["custom", "Custom"]].map(([v, t]) => btn("mode", v, t, st.mode === v)).join("");
+  if (st.mode === "models" && MODEL_SETS.length > 1) base += sep + lbl("Models") + SET_OPTIONS.map(([v, t]) => btn("set", v, t, st.set === v)).join("");
+  if (st.mode === "pi" || st.mode === "lam") base += sep + lbl("Model") + sel("model", st.model, models);
+  if (st.mode === "models" || st.mode === "lam") base += sep + lbl("Level") + RUNGS.map(r => btn("rung", r.k, `&#960;<sub>${r.k}</sub>`, st.rung === r.k, st.mode === "models" && st.output === "allocation" && r.k < 5)).join("");
+  if (st.mode === "models" || st.mode === "pi") base += sep + lbl("Output") + outs.map(o => btn("output", o.key, `&#955;<sub>${OUT_INDEX[o.key]}</sub> ${o.key === "allocation" ? "Allocation" : o.name}`, st.output === o.key)).join("");
+  if (st.mode === "custom") {
+    const ok = hasCell(st.add.model, +st.add.rung, st.add.output), key = `${st.add.model}|${st.add.rung}|${st.add.output}`, dup = st.custom.some(q => q.key === key), full = st.custom.length >= MODEL_COLORS.length;
+    base += sep + sel("add.model", st.add.model, models) + sel("add.rung", st.add.rung, RUNGS.map(r => [r.k, `π${subs[r.k]} ${r.name}`])) + sel("add.output", st.add.output, outs.map(o => [o.key, `λ${subs[OUT_INDEX[o.key]]} ${o.name}`])) +
+      btn("add", "", ok ? dup ? "Already added" : full ? "10 curves at most" : "Add curve" : "No such cell", false, !ok || dup || full) +
+      curveList().map(q => `<span class="chip-x" style="border-color:${q.color}"><span>${q.name}</span><button data-c="remove" data-v="${q.key}" title="Remove">&times;</button></span>`).join("");
+  }
+  const shown = curveList().filter(q => q.shown), mixed = shown.some(q => q.isAlloc) && shown.some(q => !q.isAlloc);
+  document.querySelectorAll(".ctl[data-cmp]").forEach(box => {
+    const profile = box.dataset.cmp === "P";
+    box.innerHTML = base + (profile ? sep + lbl("Initial caseload") + PROFILE_OPTIONS.map(([v, t]) => btn("prof", v, t, st.prof === v)).join("") : "") +
+      (profile && mixed ? sep + lbl("x axis") + btn("scale", "clip", "Clipped", st.scale === "clip") + btn("scale", "log", "Log", st.scale === "log") : "");
+  });
+}
+function renderCompare() {  // the visible slide now, the other one when it is shown again
+  const now = Reveal.getCurrentSlide();
+  ["P", "G"].forEach(k => { if (now.querySelector(`#plot-${k}`)) RENDER[k](); else done.delete(k); });
+}
+function onCompare(k, v) {
+  const st = state.P;
+  if (k === "set") { st.show = {}; applySet(v); return; }
+  if (k === "mode") { if (v === "custom") seedCustom(); st.mode = v; }
+  else if (k === "rung") st.rung = +v;
+  else if (k === "add") { const used = new Set(st.custom.map(q => q.slot)); let slot = 0; while (used.has(slot)) slot++; st.custom.push({ key: `${st.add.model}|${st.add.rung}|${st.add.output}`, slot }); }
+  else if (k === "remove") st.custom = st.custom.filter(q => q.key !== v);
+  else if (k.startsWith("add.")) st.add[k.slice(4)] = v;
+  else st[k] = v;
+  if (st.mode === "models" && st.output === "allocation" && st.rung < 5) st.rung = ALLOC_RUNGS[0];
+  renderCompare();
+}
+document.addEventListener("click", e => { const b = e.target.closest(".ctl[data-cmp] button"); if (b && !b.disabled) onCompare(b.dataset.c, b.dataset.v); });
+document.addEventListener("change", e => { const s = e.target.closest(".ctl[data-cmp] select"); if (s) onCompare(s.dataset.c, s.value); });
+function hookLegend(id) {  // the legend hides and shows a curve on both slides
+  const el = document.getElementById(id);
+  if (el.dataset.hooked) return;
+  el.dataset.hooked = "1";
+  el.on("plotly_legendclick", ev => { const k = ev.data[ev.curveNumber].meta, q = k && curveList().find(x => x.key === k); if (q) { state.P.show[k] = !q.shown; renderCompare(); } return false; });
+  el.on("plotly_legenddoubleclick", () => false);
+}
+// Share of all scenarios in the selection with regret <= r; failed scenarios stay in the denominator.
+function profileOf(c, prof) {
+  const N = REF ? scenariosIn(prof) : ((rawStats(c, prof) || {}).n_expected || (prof === "all" ? plannedOf(c) : nChunks));
+  const reg = rowsOf(c, prof).map(u => u.regret).sort((a, b) => a - b);
+  const reach = LEVELS.map(p => { const i = Math.ceil(p / 100 * N - 1e-9) - 1; return N && i < reg.length ? reg[Math.max(i, 0)] : null; });
+  return { N, reg, reach, atMost: r => N ? 100 * reg.filter(v => v <= r + 1e-9).length / N : null };
+}
+const reachText = v => v === null ? "not reached" : fmt(v, 2);
+const compareTitle = () => { const st = state.P, m = (ALL_MODELS.find(x => x.key === st.model) || {}).name, lam = k => `${LAM(OUT_INDEX[k])} ${OUTPUTS.find(o => o.key === k).name.toLowerCase()}`;
+  return st.mode === "models" ? `Models at ${PI(st.rung)}, ${lam(st.output)}` : st.mode === "pi" ? `Information levels for ${m}, ${lam(st.output)}` : st.mode === "lam" ? `Outputs for ${m} at ${PI(st.rung)}` : "Custom selection"; };
+
+RENDER.P = function () {
+  compareControls();
+  const { prof, scale } = state.P, curves = curveList().map(q => ({ ...q, pr: profileOf(q.c, prof) })), shown = curves.filter(q => q.shown);
+  const top = a => Math.max(0.1, ...a.flatMap(q => q.pr.reg.slice(-1))), ratings = shown.filter(q => !q.isAlloc), mixed = ratings.length > 0 && ratings.length < shown.length;
+  const log = mixed && scale === "log", FLOOR = 0.01, all = top(shown) * 1.03, xMax = mixed && !log ? top(ratings) * 1.03 : all;
+  const traces = curves.map(q => {
+    const { N, reg, reach } = q.pr, x = [log ? FLOOR : Math.min(0, reg[0] ?? 0)], y = [0], r = [null];
+    reg.forEach((v, i) => { if (i + 1 < reg.length && reg[i + 1] === v) return; x.push(log ? Math.max(v, FLOOR) : v); y.push(100 * (i + 1) / N); r.push(v); });
+    if (reg.length) { x.push(Math.max(all, xMax)); y.push(y[y.length - 1]); r.push(null); }
+    const bad = unreliable(q.c), tail = `<br>` + LEVELS.map((p, i) => `${p}% at regret ${reachText(reach[i])}`).join("<br>") + `<br>${reg.length}/${N} scenarios succeeded${statusText(q.c)}`;
+    return { type: "scatter", mode: "lines", x, y, name: q.full, meta: q.key, visible: q.shown ? true : "legendonly", opacity: bad ? 0.45 : 1,
+      line: { shape: "hv", color: q.color, dash: q.dash, width: isRef(q.c) ? 4.5 : bad ? 1.6 : 2.6 },
+      customdata: r.map(v => v === null ? "" : `<br>${Math.round(10 * q.pr.atMost(v)) / 10}% of scenarios have regret &#8804; ${fmt(v, 3)}`), hovertemplate: `<b>${q.full}</b>%{customdata}${tail}<extra></extra>` };
+  });
+  document.getElementById("lede-P").innerHTML = `${compareTitle()}. Each curve is the share of scenarios with regret at most <i>r</i>. Failed scenarios never enter, so a curve levels off at its success rate; further up and left is better.`;
+  draw("plot-P", traces, { ...BASE_LAYOUT(), margin: { l: 72, r: 20, t: 12, b: 54 }, hovermode: "closest",
+    xaxis: axis({ domain: [0, 0.74], title: { text: "regret level r" + (log ? " (log scale)" : mixed ? " (clipped)" : "") }, ...(log ? { type: "log", range: [Math.log10(FLOOR), Math.log10(all)], dtick: 1 } : { range: [0, xMax] }) }),
+    yaxis: axis({ title: { text: "scenarios with regret &#8804; r (%)" }, range: [0, 102], tickvals: [0, 20, 40, 60, 80, 100] }),
+    shapes: LEVELS.map(p => ({ type: "line", xref: "x domain", yref: "y", x0: 0, x1: 1, y0: p, y1: p, line: { color: "#8b8b86", width: 1.1, dash: "dash" }, layer: "below" })),
+    annotations: LEVELS.map(p => ({ xref: "x domain", yref: "y", x: 1.004, y: p, xanchor: "left", yanchor: "middle", text: `${p}%`, showarrow: false, font: { size: 13, color: INK2 } })),
+    legend: { orientation: "v", x: 0.785, y: 1, xanchor: "left", yanchor: "top", font: { size: 14 } } });
+  hookLegend("plot-P");
+  document.getElementById("table-P").innerHTML = `<table class="ptable"><tr><th>Regret at which the curve reaches</th>${LEVELS.map(p => `<th>${p}%</th>`).join("")}<th>Succeeded</th><th></th></tr>` +
+    (shown.map(q => `<tr${unreliable(q.c) ? ' class="muted"' : ""}><td><b style="color:${q.color}">&#9632;</b> ${q.full}</td>${q.pr.reach.map(v => `<td${v === null ? ' class="muted"' : ""}>${reachText(v)}</td>`).join("")}<td>${q.pr.reg.length}/${q.pr.N}</td>` +
+      `<td>${isRef(q.c) ? "<b>Reference</b>" : normalizable(q.c) ? `<button class="norm-btn" data-norm="${q.key}">Normalize</button>` : ""}</td></tr>`).join("") || `<tr><td colspan="7">No curve selected.</td></tr>`) + "</table>";
+  const N = REF ? scenariosIn(prof) : prof === "all" ? nChunks * nStates : nChunks;
+  document.getElementById("note-P").innerHTML = `The 99% line rests on about ${Math.max(1, Math.round(0.01 * N))} of ${N} scenarios, so it is noisy. Click a legend entry to hide or show a curve.` +
+    (log ? ` Log x axis in use: regret below ${FLOOR} is drawn at ${FLOOR}.` : mixed ? ` Clipped x axis in use: it ends at the largest regret of the rating outputs; LLM allocation goes up to ${fmt(top(shown.filter(q => q.isAlloc)), 1)}.` : "");
+};
+
+RENDER.G = function () {
+  compareControls();
+  const curves = curveList(), shown = curves.filter(q => q.shown), M = METRICS.regret, traces = [], ann = [];
+  const groups = [shown.filter(q => !q.isAlloc), shown.filter(q => q.isAlloc)].filter(g => g.length), width = 0.76, gap = 0.07;
+  const layout = { ...BASE_LAYOUT(), margin: { l: 72, r: 20, t: 40, b: 50 }, legend: { orientation: "v", x: 0.785, y: 1, xanchor: "left", yanchor: "top", font: { size: 14 } } };
+  const states = PROFILES.filter(p => D.profiles[p]);
+  curves.forEach(q => traces.push(curveLegend(q.full, q.key, q, { meta: q.key, visible: q.shown ? true : "legendonly", opacity: unreliable(q.c) ? 0.5 : 1 })));
+  groups.forEach((g, i) => {
+    const sfx = i ? "2" : "", w = groups.length > 1 ? (width - gap) / 2 : width, x0 = i * (w + gap), n = g.length, step = Math.min(0.09, 0.7 / n), vals = [];
+    g.forEach((q, j) => {
+      const pts = states.map((p, k) => { const y = value("regret", q.c, p), ci = ciOf("regret", q.c, p); if (y !== null) vals.push(y, ...(ci || []));
+        return { x: k + (j - (n - 1) / 2) * step, y, ci, c: q.c, hover: `<b>${q.full}</b><br>${PROFILE_NAMES[p]}<br>Mean regret: <b>${fmt(y, M.d)}</b>${ciText(ci, M.d)}<br>${nText(stats(q.c, p))}${statusText(q.c)}` }; });
+      traces.push(...curveTraces(pts, { color: q.color, dash: q.dash, width: 2.2, size: 10, xa: `x${sfx}`, ya: `y${sfx}`, group: q.key, errors: true }));
+    });
+    layout[`xaxis${sfx}`] = axis({ domain: [x0, x0 + w], anchor: `y${sfx}`, tickvals: states.map((_, k) => k), ticktext: states.map(p => PROFILE_NAMES[p]), range: [-0.5, states.length - 0.5], showgrid: false, zeroline: false, tickfont: { size: 16, color: INK } });
+    layout[`yaxis${sfx}`] = axis({ anchor: `x${sfx}`, range: [0, Math.max(0.1, ...vals) * 1.06], title: { text: i ? "" : "mean regret (lower is better)" } });
+    if (groups.length > 1) ann.push({ text: g[0].isAlloc ? "<b>LLM allocation</b> (own scale)" : "<b>Decision rule on the ratings</b>", xref: "paper", yref: "paper", x: x0 + w / 2, y: 1.01, yanchor: "bottom", showarrow: false, font: { size: 16, color: INK } });
+  });
+  traces.push(...unreliableLegend(shown.some(q => unreliable(q.c))));
+  layout.annotations = ann;
+  document.getElementById("lede-G").innerHTML = `${compareTitle()}. Mean regret for each initial state of the clinicians, with 95% bootstrap intervals. The selection is shared with the regret profile.`;
+  draw("plot-G", traces, layout);
+  hookLegend("plot-G");
+  document.getElementById("note-G").innerHTML = `${CI_NOTE} Markers are shifted sideways so that the intervals do not overlap.${REF ? " Normalized: each mean uses only the scenarios in which the reference succeeded." : ""}`;
 };
 
 // ------------------------------------------------------------------ view D: accuracy vs decision
 buildControls("D", [
-  { label: "x", k: "x", options: [["qwk", "QWK"], ["exact", "Class agreement %"], ["mae", "Class error"]] },
+  { label: "x", k: "x", options: [["qwk", "QWK"], ["icc", "ICC"], ["exact", "Class agreement %"], ["mae", "Class error"]] },
   { label: "y", k: "y", options: [["regret", "Regret"], ["assign", "Assignment %"]] },
   { label: "Initial caseload", k: "prof", options: PROFILE_OPTIONS },
 ]);
@@ -1351,13 +1770,15 @@ RENDER.D = function () {
   MODELS.forEach(m => ratingOuts.forEach(o => {
     const pts = RUNGS.map(r => cell(m.key, r.k, o.key)).filter(c => c && value(x, c, prof) !== null && value(y, c, prof) !== null);
     traces.push({ type: "scatter", mode: "markers+text", x: pts.map(c => value(x, c, prof)), y: pts.map(c => value(y, c, prof)), text: pts.map(c => String(c.rung)),
-      textfont: { color: "white", size: 12, family: '"Segoe UI", sans-serif' }, textposition: "middle center",
-      marker: { color: m.color, size: 24, symbol: o.symbol, line: { color: SURF, width: 2 }, opacity: 0.95 },
+      textfont: { color: pts.map(c => unreliable(c) ? m.color : "white"), size: 12, family: '"Segoe UI", sans-serif' }, textposition: "middle center",
+      marker: { color: pts.map(c => unreliable(c) ? SURF : m.color), size: 24, symbol: o.symbol, line: { color: pts.map(c => unreliable(c) ? m.color + "88" : isRef(c) ? INK : SURF), width: pts.map(c => isRef(c) ? 5 : 2) }, opacity: 0.95 },
       name: `${m.short} · ${o.name}`, showlegend: false, visible: !(D_HIDDEN.has("m:" + m.key) || D_HIDDEN.has("o:" + o.key)),
-      hovertemplate: pts.map(c => `<b>${m.name}</b><br>${rungLabel(c.rung)} × ${o.name}${prof !== "all" ? `<br>${PROFILE_NAMES[prof]} initial caseloads` : ""}<br>${MX.short}: ${fmt(value(x, c, prof), MX.d)}${MX.unit}<br>${MY.short}: ${fmt(value(y, c, prof), MY.d)}${MY.unit}<extra></extra>`) });
+      hovertemplate: pts.map(c => `<b>${m.name}</b><br>${rungLabel(c.rung)} × ${o.name}${prof !== "all" ? `<br>${PROFILE_NAMES[prof]} initial caseloads` : ""}<br>${MX.short}: ${fmt(value(x, c, prof), MX.d)}${MX.unit}${ciText(ciOf(x, c, prof), MX.d)}<br>${MY.short}: ${fmt(value(y, c, prof), MY.d)}${MY.unit}${ciText(ciOf(y, c, prof), MY.d)}<br>${nText(stats(c, prof))}${statusText(c)}<extra></extra>`) });
   }));
   MODELS.forEach(m => traces.push({ type: "scatter", mode: "markers", x: [null], y: [null], name: mName(m), meta: "m:" + m.key, marker: { color: m.color, size: 12 }, visible: D_HIDDEN.has("m:" + m.key) ? "legendonly" : true }));
   ratingOuts.forEach(o => traces.push({ type: "scatter", mode: "markers", x: [null], y: [null], name: o.name, meta: "o:" + o.key, marker: { color: "#8b8b86", size: 12, symbol: o.symbol }, visible: D_HIDDEN.has("o:" + o.key) ? "legendonly" : true }));
+  if (MODELS.some(m => ratingOuts.some(o => RUNGS.some(r => unreliable(cell(m.key, r.k, o.key)))))) traces.push({ type: "scatter", mode: "markers", x: [null], y: [null], name: "Hollow = unreliable", meta: null, marker: { color: SURF, size: 12, line: { color: MUTED, width: 2 } }, hoverinfo: "skip" });
+  document.getElementById("lede-D").innerHTML = `Each marker is one operating point (number = information level &#960;<sub>k</sub>). Colour = model, shape = output. Click a legend entry to hide or show it.${x === "icc" ? ` ICC: ${METRICS.icc.desc}` : ""} ${CI_NOTE}`;
   const b = benchVal(y, prof);
   traces.push(...benchLegend(b !== null, { meta: null }));
   draw("plot-D", traces, { ...BASE_LAYOUT(), margin: { l: 80, r: 30, t: 50, b: 70 },
@@ -1383,19 +1804,20 @@ RENDER.E = function () {
   const { prof } = state.E, rungs = ALLOC_RUNGS;
   const t1 = MODELS.map(m => ({ type: "bar", name: mName(m), x: rungs.map(r => `π<sub>${r}</sub>`),
     y: rungs.map(r => (stats(cell(m.key, r, "allocation"), prof) || {}).n_feasible ?? 0),
-    marker: { color: m.color, line: { color: SURF, width: 2 } },
+    marker: { color: m.color, line: { color: SURF, width: 2 }, pattern: { shape: rungs.map(r => unreliable(cell(m.key, r, "allocation")) ? "/" : ""), fillmode: "overlay", fgcolor: "white", fgopacity: 0.65, size: 8, solidity: 0.35 } },
     text: rungs.map(r => { const c = stats(cell(m.key, r, "allocation"), prof) || {}; return m.placeholder ? "pending" : `${c.n_feasible ?? 0}/${c.n_expected ?? "?"}`; }),
     textposition: "outside", textfont: { size: 14, color: INK2 },
-    hovertemplate: rungs.map(r => { const c = stats(cell(m.key, r, "allocation"), prof) || {}; return `<b>${m.name}</b> · π<sub>${r}</sub><br>${c.n_feasible ?? 0} feasible of ${c.n_expected ?? "?"} instances<br>${c.n_parsed ?? 0} parsed as valid JSON<extra></extra>`; }) }));
-  const nExp = prof === "all" ? nChunks * 3 : nChunks;
+    hovertemplate: rungs.map(r => { const c = stats(cell(m.key, r, "allocation"), prof) || {}; return `<b>${m.name}</b> · π<sub>${r}</sub><br>${c.n_feasible ?? 0} feasible of ${c.n_expected ?? "?"} instances${c.n_parsed === undefined ? "" : `<br>${c.n_parsed} parsed as valid JSON`}${statusText(cell(m.key, r, "allocation"))}<extra></extra>`; }) }));
+  const nExp = REF ? scenariosIn(prof) : prof === "all" ? nChunks * 3 : nChunks;
   draw("plot-E1", t1, { ...BASE_LAYOUT(), title: { text: "Feasible LLM allocations", x: 0, font: { size: 20 } }, barmode: "group",
     yaxis: axis({ title: { text: "instances" }, range: [0, nExp * 1.15] }), xaxis: axis({ showgrid: false }), legend: { orientation: "h", x: 0, y: -0.1 }, margin: { l: 60, r: 10, t: 60, b: 70 } });
-  const methods = OUTPUTS, traces = [], ready = MODELS.filter(m => !m.placeholder), b = benchVal("regret", prof);
+  const methods = OUTPUTS, traces = [], named = new Set(), ready = MODELS.filter(m => !m.placeholder), b = benchVal("regret", prof);
   rungs.forEach((r, ri) => methods.forEach((o, oi) => {
-    const xs = [], ys = [];
-    ready.forEach((m, mi) => unitVals("regret", cell(m.key, r, o.key), prof).forEach(v => { xs.push(v); ys.push(mi + (oi - (methods.length - 1) / 2) * 0.27); }));
-    traces.push({ type: "box", orientation: "h", xaxis: ri ? "x2" : "x", yaxis: ri ? "y2" : "y", x: xs, y: ys, ...boxStyle(o.color), width: 0.22,
-      name: o.name, legendgroup: o.key, showlegend: ri === 0, hoverinfo: "x" });
+    const sets = [{ xs: [], ys: [] }, { xs: [], ys: [] }];
+    ready.forEach((m, mi) => { const c = cell(m.key, r, o.key), q = sets[unreliable(c) ? 1 : 0];
+      unitVals("regret", c, prof).forEach(v => { q.xs.push(v); q.ys.push(mi + (oi - (methods.length - 1) / 2) * 0.27); }); });
+    sets.forEach((q, bad) => { if (q.xs.length) { traces.push({ type: "box", orientation: "h", xaxis: ri ? "x2" : "x", yaxis: ri ? "y2" : "y", x: q.xs, y: q.ys, ...boxStyle(o.color, bad), width: 0.22,
+      name: o.name, legendgroup: o.key, showlegend: !named.has(o.key), hoverinfo: "x" }); named.add(o.key); } });
   }));
   traces.push(...benchLegend(b !== null));
   const yax = r => axis({ showgrid: false, autorange: "reversed", zeroline: false, title: { text: `π<sub>${r}</sub>` }, tickvals: ready.map((_, i) => i), ticktext: ready.map(m => m.name), tickfont: { size: 15, color: INK } });
@@ -1432,19 +1854,21 @@ RENDER.cov = function () {
 };
 if (!UB && document.getElementById("bench-box")) document.getElementById("bench-box").style.display = "none";
 // ------------------------------------------------------------------ slide notes (counts derived from the data)
-(function notes() {
-  const N = nChunks * nStates, nOut = OUTPUTS.filter(o => o.key !== "allocation").length, nAllocLv = RUNGS.filter(r => r.k >= 5).length;
+function notes() {
+  const N = REF ? REF.S.size : nChunks * nStates, design = REF ? "those in which the normalization reference succeeded" : `${nChunks} mixtures × ${nStates} initial states`,
+    nOut = OUTPUTS.filter(o => o.key !== "allocation").length, nAllocLv = RUNGS.filter(r => r.k >= 5).length;
   const set = (id, html) => { const el = document.getElementById(id); if (el) el.innerHTML = html; };
-  set("lede-A", `Mean decision regret ${SYM("<i>R</i>")} over the ${N} instances of each operating point (${nChunks} mixtures × ${nStates} initial states). 0 = as good as the decision under the clinicians' assessments; lower is better.`);
-  set("lede-B", `Each box is the spread of regret over the ${N} instances (${nChunks} mixtures ${SYM("<i>I</i> &#8712; &#8499;")} × ${nStates} initial states ${SYM("<i>&#920;<sub>J</sub></i> &#8712; &#119982;")}): a narrow box is robust, a wide one fragile. Line = median, dashed tick = mean; models run top to bottom in legend order. LLM allocation has its own axis.`);
-  set("lede-C", `Regret at each information level ${PI(RUNGS[0].k)}–${PI(LAST)}, as boxes over the ${N} instances. <b>Models</b> compares models within each output; <b>Outputs</b> compares outputs within each model.`);
-  set("note-E", `<b>Why ${N}?</b> At ${ALLOC_RUNGS.length > 1 ? "each of " : ""}${ALLOC_RUNGS.map(PI).join(" and ")}, every model makes one allocation per instance: ${nChunks} patient mixtures × ${nStates} initial states = <b>${N} allocations</b>. ` +
-    `The bars count the feasible ones (every patient assigned exactly once, within each clinician's capacity); regret is computed on those only.`);
+  set("lede-A", `Mean decision regret ${SYM("<i>R</i>")} over the ${N} instances of each operating point (${design}). 0 = as good as the decision under the clinicians' assessments; lower is better.`);
+  set("lede-B", `Each box is the spread of regret over the ${N} instances (${REF ? design : `${nChunks} mixtures ${SYM("<i>I</i> &#8712; &#8499;")} × ${nStates} initial states ${SYM("<i>&#920;<sub>J</sub></i> &#8712; &#119982;")}`}): a narrow box is robust, a wide one fragile. Line = median, dashed tick = mean; models run top to bottom in legend order. LLM allocation has its own axis. Pale, hollow boxes: unreliable, more than ${Math.round(100 * FAILURE_LIMIT)}% of scenarios failed.`);
+  set("lede-C", `Regret at each information level ${PI(RUNGS[0].k)}–${PI(LAST)}, as boxes over the ${N} instances. <b>Models</b> compares models within each output; <b>Outputs</b> compares outputs within each model. ${CI_NOTE}`);
+  set("note-E", REF ? `<b>Normalized:</b> the bars count the feasible allocations among the ${N} scenarios in which the reference succeeded; regret uses the same scenarios. Hatched bars: more than ${Math.round(100 * FAILURE_LIMIT)}% of all planned allocations failed.` : `<b>Why ${N}?</b> At ${ALLOC_RUNGS.length > 1 ? "each of " : ""}${ALLOC_RUNGS.map(PI).join(" and ")}, every model makes one allocation per instance: ${nChunks} patient mixtures × ${nStates} initial states = <b>${N} allocations</b>. ` +
+    `The bars count the feasible ones (every patient assigned exactly once, within each clinician's capacity); regret is computed on those only. Hatched bars and pale boxes: more than ${Math.round(100 * FAILURE_LIMIT)}% of the scenarios failed.`);
   const nPatients = RANDOM_MIX ? nChunks * L.chunk_size : L.used.n, nRatingCfg = RUNGS.filter(r => r.k <= 4).length * nOut + RUNGS.filter(r => r.k >= 5).length * nOut * nStates;
   set("note-F", `<b>Why ${RUNGS.length * nOut * nStates * nChunks} OR pools per model?</b> ${RUNGS.length} information levels × ${nOut} rating outputs × ${nStates} initial states × ${nChunks} mixtures = <b>${RUNGS.length * nOut * nStates * nChunks}</b> pools, each solved once with ${NSEEDS} optimal solutions drawn. ` +
     `Behind them: ${nPatients.toLocaleString("en-US")} ${RANDOM_MIX ? `patient slots (${nChunks} mixtures × ${L.chunk_size})` : "patients"} × ${nRatingCfg} rating configurations = <b>${(nPatients * nRatingCfg).toLocaleString("en-US")} ratings</b> ` +
-    `(${PI(1)}–${PI(4)}: ${nOut} outputs; ${ALLOC_RUNGS.map(PI).join("–")}: ${nOut} outputs × ${nStates} states, since the ratings see the clinicians), and ${nAllocLv} level${nAllocLv > 1 ? "s" : ""} × ${nStates} states × ${nChunks} mixtures = <b>${nAllocLv * nStates * nChunks} LLM allocations</b>.`);
-})();
+    `(${PI(1)}–${PI(4)}: ${nOut} outputs; ${ALLOC_RUNGS.map(PI).join("–")}: ${nOut} outputs × ${nStates} states, since the ratings see the clinicians), and ${nAllocLv} level${nAllocLv > 1 ? "s" : ""} × ${nStates} states × ${nChunks} mixtures = <b>${nAllocLv * nStates * nChunks} LLM allocations</b>.${REF ? " <b>Normalization does not change this slide:</b> it always covers all planned scenarios." : ""}`);
+}
+notes();
 
 (function caveats() {
   const dist = D.cells.filter(c => c.output === "distribution");
@@ -1583,7 +2007,7 @@ RENDER.F = function () {
 
 // ------------------------------------------------------------------ lazy rendering
 const SLIDE_RENDERS = { "plot-class": "labels", "plot-profiles": "profiles", "plot-chunks": "chunks", "plot-Q": "Q",
-  "plot-A": "A", "plot-B": "B", "plot-C": "C", "plot-D": "D", "plot-E1": "E", "plot-cov": "cov", "plot-F1": "F" };
+  "plot-A": "A", "plot-B": "B", "plot-C": "C", "plot-P": "P", "plot-G": "G", "plot-D": "D", "plot-E1": "E", "plot-cov": "cov", "plot-F1": "F" };
 const done = new Set();
 function renderSlide(slide) {
   slide.querySelectorAll(".plot").forEach(el => {
@@ -1595,6 +2019,8 @@ Reveal.initialize({ width: 1600, height: 900, margin: 0.04, hash: true, slideNum
   controls: true, progress: true, center: false, navigationMode: "linear" });
 Reveal.on("ready", e => renderSlide(e.currentSlide));
 Reveal.on("slidechanged", e => renderSlide(e.currentSlide));
+window.DECK = { stats: (k, prof) => stats(D.cells.find(c => cellKey(c) === k), prof), agree: (k, prof, conf) => agreeOf(D.cells.find(c => cellKey(c) === k), prof, conf), profile: (k, prof) => profileOf(D.cells.find(c => cellKey(c) === k), prof || "all"),
+  normalize: setReference, cells: () => D.cells.map(c => ({ key: cellKey(c), ok: okCount(c), planned: plannedOf(c), unreliable: unreliable(c), normalizable: normalizable(c) })), recompute: (k, prof, conf) => { const c = D.cells.find(x => cellKey(x) === k); return { ...meanStats(rowsOf(c, prof)), ...(c.agg ? agreeStats(c, prof, conf) : {}) }; } };
 })();
 </script>
 </body>
