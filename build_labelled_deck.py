@@ -348,6 +348,42 @@ def collect(args):
         return {"n_alloc": len(rows), "n_parsed": len(parsed), "n_feasible": len(feasible),
                 **or_stats(feasible)}
 
+    def constant_benchmark(class_id):
+        """Every client rated with one class (dr.constant_benchmark), in the shape of a rating cell."""
+        path = ws.outputs / "constant_benchmark" / f"class{class_id}.jsonl"
+        rows = [{"chunk_id": normalize_id(r["chunk_id"]), **{k: r[k] for k in
+                 ("profile", "proxy_regret", "exact_assignment_pct", "n_distinct")}}
+                for r in JsonlStore(path).ok().values()]
+        rows = [r for r in rows if r["chunk_id"] in chunk_set]
+        if not rows:
+            print(f"warning: no {path}; the deck has no equal-complexity benchmark "
+                  "(run python -m dr.constant_benchmark)", file=sys.stderr)
+            return None
+        if len(rows) < n_expected:
+            print(f"warning: equal-complexity benchmark has {len(rows)} of {n_expected} scenarios",
+                  file=sys.stderr)
+        units, groups, score = pd.DataFrame(rows), {}, float(scores[class_id])
+        members = list(zip(chunks["chunk_id"], chunks["client_id"]))
+        for chunk, client in members:
+            if client not in label_of:
+                continue
+            six, counts = groups.setdefault((chunk, None, conf_of.get(client, "Missing")),
+                                            ([0.0] * 6, Counter()))
+            x = float(scores[label_of[client]])
+            for i, v in enumerate((1, x, score, x * x, score * score, x * score)):
+                six[i] += v
+            counts[ids.index(class_id) * len(ids) + ids.index(label_of[client])] += 1
+        # A constant rating carries no information about the clients: QWK and ICC are exactly 0.
+        none = {"qwk": 0.0, "icc": 0.0, "qwk_ci": None, "icc_ci": None}
+        items = [((class_id, label_of[c]), conf_of.get(c, "Missing")) for _, c in members if c in label_of]
+        agree = {**accuracy([p for p, _ in items]), **none, "by_conf": {
+            level: {**accuracy([p for p, c in items if c == level]), **none} for level in conf_order}}
+        return {"model": "constant", "rung": 0, "output": "constant", "class": class_id, "score": score,
+                **or_stats(units), **agree, "n_expected": n_expected, "units": unit_rows(units),
+                "agg": compact(groups),
+                "by_profile": {p: {**or_stats(profile_part(units, p)), **agree,
+                                   "n_expected": len(chunk_ids)} for p in PROFILE_IDS}}
+
     benchmark_output = "score" if args.score_as_uniform_benchmark else None
     benchmark_values = Counter()
     cells = []
@@ -449,6 +485,9 @@ def collect(args):
                 print(f"warning: score ratings are not all equal ({dict(benchmark_values.most_common(5))}; regret "
                       f"spread {spread:.3g}); the 'equal-complexity benchmark' is not valid",
                       file=sys.stderr)
+
+    elif args.constant_class is not None:
+        uniform = constant_benchmark(args.constant_class)
 
     optimum = {}
     if not orr.empty:
@@ -585,6 +624,7 @@ def render(args):
     if PLACEHOLDER not in page:
         raise SystemExit(f"{TEMPLATE} has no {PLACEHOLDER} placeholder")
     payload = json.dumps(data, separators=(",", ":")).replace("</", "<\\/")
+    page = page.replace("/*__TIKZ_JS__*/", TEMPLATE.with_name("tikz.js").read_text(encoding="utf-8"))
     page = page.replace(PLACEHOLDER, payload)
     if args.inline_libs:
         for url, kind in LIBS.items():
@@ -623,6 +663,9 @@ def main(argv=None):
     c.add_argument("--score-as-uniform-benchmark", action="store_true",
                    help="score ratings are all identical (xgrammar range bug): drop the score "
                         "output and use its OR results as the equal-complexity benchmark")
+    c.add_argument("--constant-class", type=int, default=3,
+                   help="class of the equal-complexity benchmark (default 3, the middle class); "
+                        "needs python -m dr.constant_benchmark --class K")
     c.add_argument("--chunk-ids", nargs="+", default=None,
                    help="use only these chunks (e.g. L1 L2 L3 L4 L5)")
     c.add_argument("--rungs", type=int, nargs="+", choices=range(1, 7), default=None,
